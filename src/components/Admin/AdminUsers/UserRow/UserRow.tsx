@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import adminService from '../../../../services/adminService';
+import authService from '../../../../services/authService';
 import type { AdminUser } from '../../../../types/auth';
 import ConfirmModal from '../../../common/ConfirmModal/ConfirmModal';
 import UserEditForm from '../UserEditForm/UserEditForm';
@@ -17,7 +18,7 @@ const UserRow = ({ user, onUpdated }: UserRowProps) => {
     const [isLoading, setIsLoading] = useState(false);
     const [isDeactivateConfirmOpen, setIsDeactivateConfirmOpen] = useState(false);
 
-    const isAdmin = user.role === 'admin';
+    const isOwnAccount = authService.getCurrentUser()?.id === user.id;
 
     const handleDeactivate = async () => {
         setIsDeactivateConfirmOpen(false);
@@ -53,6 +54,7 @@ const UserRow = ({ user, onUpdated }: UserRowProps) => {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_24px_rgba(19,56,90,0.06)]">
                 <UserEditForm
                     user={user}
+                    isOwnAccount={isOwnAccount}
                     onSave={(updated) => {
                         onUpdated(updated);
                         setIsEditing(false);
@@ -69,6 +71,9 @@ const UserRow = ({ user, onUpdated }: UserRowProps) => {
                 <div className="min-w-0">
                     <h3 className="font-['Space_Grotesk'] text-lg font-extrabold text-[#13385A]">
                         {user.firstName} {user.lastName}
+                        {isOwnAccount && (
+                            <span className="ml-2 text-sm font-bold text-[#5A6B7B]">(You)</span>
+                        )}
                     </h3>
                     <p className="text-sm font-semibold text-[#5A6B7B]">{user.email}</p>
                 </div>
@@ -89,18 +94,18 @@ const UserRow = ({ user, onUpdated }: UserRowProps) => {
                     </span>
                 </div>
 
-                {!isAdmin && (
-                    <div className="flex items-center gap-3 sm:justify-end">
-                        {user.isActive ? (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsEditing(true)}
-                                    className="inline-flex h-10 items-center justify-center rounded-xl border border-gray-200 px-4 text-sm font-bold text-[#1b1b1f] transition hover:bg-gray-50"
-                                >
-                                    Edit
-                                </button>
+                <div className="flex items-center gap-3 sm:justify-end">
+                    {user.isActive ? (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => setIsEditing(true)}
+                                className="inline-flex h-10 items-center justify-center rounded-xl border border-gray-200 px-4 text-sm font-bold text-[#1b1b1f] transition hover:bg-gray-50"
+                            >
+                                Edit
+                            </button>
 
+                            {!isOwnAccount && (
                                 <button
                                     type="button"
                                     onClick={() => setIsDeactivateConfirmOpen(true)}
@@ -109,19 +114,19 @@ const UserRow = ({ user, onUpdated }: UserRowProps) => {
                                 >
                                     {isLoading ? 'Deactivating...' : 'Deactivate'}
                                 </button>
-                            </>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleActivate}
-                                disabled={isLoading}
-                                className="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-200 px-4 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {isLoading ? 'Activating...' : 'Activate'}
-                            </button>
-                        )}
-                    </div>
-                )}
+                            )}
+                        </>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={handleActivate}
+                            disabled={isLoading}
+                            className="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-200 px-4 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isLoading ? 'Activating...' : 'Activate'}
+                        </button>
+                    )}
+                </div>
 
                 {error && (
                     <p className="text-xs font-bold text-red-500 sm:col-span-3">{error}</p>
