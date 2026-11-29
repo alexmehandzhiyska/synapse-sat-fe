@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import adminService from '../../../../services/adminService';
+import authService from '../../../../services/authService';
 import type { AdminUser } from '../../../../types/auth';
 import UserRow from './UserRow';
 
@@ -9,10 +10,15 @@ vi.mock('../../../../services/adminService', () => ({
     default: { deactivateUser: vi.fn(), activateUser: vi.fn() },
 }));
 
+vi.mock('../../../../services/authService', () => ({
+    default: { getCurrentUser: vi.fn() },
+}));
+
 vi.mock('../UserEditForm/UserEditForm', () => ({
-    default: ({ user, onSave, onCancel }: { user: AdminUser; onSave: (user: AdminUser) => void; onCancel: () => void }) => (
+    default: ({ user, isOwnAccount, onSave, onCancel }: { user: AdminUser; isOwnAccount: boolean; onSave: (user: AdminUser) => void; onCancel: () => void }) => (
         <div>
             <p>Editing {user.firstName}</p>
+            {isOwnAccount && <p>Own account</p>}
             <button onClick={() => onSave({ ...user, firstName: 'Mincho' })}>Save user</button>
             <button onClick={onCancel}>Cancel editing</button>
         </div>
@@ -32,6 +38,7 @@ const activeUser: AdminUser = {
 };
 
 const deactivatedUser: AdminUser = { ...activeUser, isActive: false };
+const ownAccount: AdminUser = { ...activeUser, id: 'admin-1', firstName: 'Mincho', lastName: 'Ivanov', role: 'admin' };
 
 const renderRow = (user = activeUser) => {
     const onUpdated = vi.fn();
@@ -58,6 +65,7 @@ const activate = () => {
 
 describe('UserRow', () => {
     beforeEach(() => {
+        vi.mocked(authService.getCurrentUser).mockReset().mockReturnValue({ ...ownAccount });
         vi.mocked(adminService.deactivateUser).mockReset().mockResolvedValue(deactivatedUser);
         vi.mocked(adminService.activateUser).mockReset().mockResolvedValue(activeUser);
     });
@@ -100,11 +108,19 @@ describe('UserRow', () => {
         expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Activate']);
     });
 
-    it('hides actions for admin', () => {
+    it('shows edit and deactivate for other admins', () => {
         renderRow({ ...activeUser, role: 'admin' });
 
         expect(screen.getByText('Admin')).toBeInTheDocument();
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument();
+    });
+
+    it('marks own account and hides deactivate', () => {
+        renderRow(ownAccount);
+
+        expect(screen.getByText('(You)')).toBeInTheDocument();
+        expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit']);
     });
 
     it('opens edit form instead of row', () => {
@@ -113,7 +129,16 @@ describe('UserRow', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
         expect(screen.getByText('Editing Pencho')).toBeInTheDocument();
+        expect(screen.queryByText('Own account')).not.toBeInTheDocument();
         expect(screen.queryByRole('heading', { name: 'Pencho Dimitrov' })).not.toBeInTheDocument();
+    });
+
+    it('opens edit form for own account', () => {
+        renderRow(ownAccount);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+        expect(screen.getByText('Own account')).toBeInTheDocument();
     });
 
     it('closes edit form on cancel', () => {

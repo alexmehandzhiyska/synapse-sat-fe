@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import adminService from '../../../../services/adminService';
@@ -23,11 +23,11 @@ const user: AdminUser = {
 
 const updatedUser: AdminUser = { ...user, firstName: 'Mincho', lastName: 'Ivanov', role: 'teacher' };
 
-const renderForm = (formUser = user) => {
+const renderForm = (formUser = user, isOwnAccount = false) => {
     const onSave = vi.fn();
     const onCancel = vi.fn();
 
-    render(<UserEditForm user={formUser} onSave={onSave} onCancel={onCancel} />);
+    render(<UserEditForm user={formUser} isOwnAccount={isOwnAccount} onSave={onSave} onCancel={onCancel} />);
 
     return { onSave, onCancel };
 };
@@ -38,6 +38,15 @@ const changeField = (label: string, value: string) => {
 
 const save = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+};
+
+const getModal = () => screen.getByRole('heading', { name: 'Make administrator?' }).parentElement as HTMLElement;
+
+const openPromotionConfirm = async () => {
+    changeField('Role', 'admin');
+    save();
+
+    await screen.findByRole('heading', { name: 'Make administrator?' });
 };
 
 describe('UserEditForm', () => {
@@ -146,6 +155,69 @@ describe('UserEditForm', () => {
         save();
 
         expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
+    });
+
+    it('locks role on own account', () => {
+        renderForm({ ...user, role: 'admin' }, true);
+
+        expect(screen.getByRole('combobox')).toBeDisabled();
+        expect(screen.getByRole('combobox')).toHaveValue('admin');
+        expect(screen.getByText('You can\'t change your own role.')).toBeInTheDocument();
+    });
+
+    it('keeps role when saving own account', async () => {
+        renderForm({ ...user, role: 'admin' }, true);
+
+        changeField('First name', 'Mincho');
+        save();
+
+        await waitFor(() => {
+            expect(adminService.updateUser).toHaveBeenCalledWith('user-1', expect.objectContaining({ firstName: 'Mincho', role: 'admin' }));
+        });
+    });
+
+    it('asks to confirm before promoting to admin', async () => {
+        renderForm();
+
+        await openPromotionConfirm();
+
+        expect(within(getModal()).getByText('Make Pencho Dimitrov an administrator? They will be able to manage all accounts, including yours.')).toBeInTheDocument();
+        expect(adminService.updateUser).not.toHaveBeenCalled();
+    });
+
+    it('closes promotion confirmation on cancel', async () => {
+        renderForm();
+
+        await openPromotionConfirm();
+
+        fireEvent.click(within(getModal()).getByRole('button', { name: 'Cancel' }));
+
+        expect(screen.queryByRole('heading', { name: 'Make administrator?' })).not.toBeInTheDocument();
+        expect(adminService.updateUser).not.toHaveBeenCalled();
+    });
+
+    it('promotes to admin after confirming', async () => {
+        renderForm();
+        
+        await openPromotionConfirm();
+
+        fireEvent.click(within(getModal()).getByRole('button', { name: 'Make administrator' }));
+
+        await waitFor(() => {
+            expect(adminService.updateUser).toHaveBeenCalledWith('user-1', expect.objectContaining({ role: 'admin' }));
+        });
+    });
+
+    it('saves admin without confirmation', async () => {
+        renderForm({ ...user, role: 'admin' });
+
+        save();
+
+        await waitFor(() => {
+            expect(adminService.updateUser).toHaveBeenCalledWith('user-1', expect.objectContaining({ role: 'admin' }));
+        });
+        
+        expect(screen.queryByRole('heading', { name: 'Make administrator?' })).not.toBeInTheDocument();
     });
 
     it('calls onCancel on cancel', () => {
