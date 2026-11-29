@@ -104,13 +104,6 @@ const Header = () => {
                             >
                                 Login
                             </a>
-
-                            <a
-                                href="/get-started"
-                                className="rounded-lg bg-[#0070E0] px-3 py-2 text-sm font-bold text-white shadow-[0_10px_25px_rgba(0,0,0,0.16)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0063C6] hover:shadow-[0_15px_30px_#00000038]"
-                            >
-                                Get Started
-                            </a>
                         </>
                     )}
                 </div>
