@@ -18,6 +18,7 @@ import AddPracticeTest from './components/PracticeTests/AddPracticeTest/AddPract
 import AddQuestion from './components/PracticeTests/AddQuestion/AddQuestion';
 import ReviewQuestions from './components/PracticeTests/ReviewQuestions/ReviewQuestions';
 import AdminGuard from './components/common/guards/AdminGuard/AdminGuard';
+import NonAdminGuard from './components/common/guards/NonAdminGuard/NonAdminGuard';
 import AdminUsers from './components/Admin/AdminUsers/AdminUsers';
 import Notebook from './components/Notebook/Notebook';
 import CustomPacketBuilder from './components/PracticeTests/CustomPacketBuilder/CustomPacketBuilder';
@@ -37,8 +38,8 @@ function App() {
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="/about-us" element={<AboutUs />} />
-                <Route path="/lessons" element={<Course />} />
-                <Route path="/practice-tests" element={<PracticeTestsList />} />
+                <Route path="/lessons" element={<NonAdminGuard><Course /></NonAdminGuard>} />
+                <Route path="/practice-tests" element={<NonAdminGuard><PracticeTestsList /></NonAdminGuard>} />
                 <Route path="/practice-tests/custom-packet" element={<StudentGuard><CustomPacketBuilder /></StudentGuard>} />
                 <Route path="/practice-tests/add" element={<TeacherGuard><AddPracticeTest /></TeacherGuard>} />
                 <Route path="/practice-tests/:testId/questions/add" element={<TeacherGuard><AddQuestion /></TeacherGuard>} />

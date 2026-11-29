@@ -9,8 +9,12 @@ const Header = () => {
     const navigate = useNavigate();
 
     const navItems = [
-        { label: isStudent ? 'Course' : 'Lessons', href: '/lessons' },
-        { label: 'Practice tests', href: '/practice-tests' },
+        ...(isAdmin
+            ? []
+            : [
+                { label: isStudent ? 'Course' : 'Lessons', href: '/lessons' },
+                { label: 'Practice tests', href: '/practice-tests' },
+            ]),
         { label: 'About Us', href: '/about-us' },
     ];
 
