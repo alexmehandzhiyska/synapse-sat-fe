@@ -80,6 +80,7 @@ const createResult = (id: string, totalScaled: number): TestResult => ({
     id,
     testId: `test-${id}`,
     testTitle: `Test ${id}`,
+    isCheckIn: false,
     completedAt: '2027-01-10T12:00:00Z',
     totalScaled,
     sections: [

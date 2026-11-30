@@ -46,6 +46,7 @@ vi.mock('recharts', () => ({
 const createResult = (id: string, completedAt: string, totalScaled: number): TestResult => ({
     id,
     testId: 'test-1',
+    isCheckIn: false,
     testTitle: 'Test 1',
     completedAt,
     totalScaled,

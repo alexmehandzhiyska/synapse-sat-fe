@@ -120,7 +120,7 @@ const ScoreReport = () => {
                                     <p className={`mt-1 font-['Space_Grotesk'] font-extrabold leading-none text-[#13385A] ${report.isDiagnostic ? 'text-4xl' : 'text-5xl'}`}>
                                         {report.totalScaled}
                                         <span className="ml-2 text-xl font-bold text-[#5A6B7B]">
-                                            / 1600
+                                            / {report.isCheckIn ? 800 : 1600}
                                         </span>
                                     </p>
                                     <p className="mt-2 text-sm font-semibold text-[#5A6B7B]">

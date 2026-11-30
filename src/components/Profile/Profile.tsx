@@ -86,20 +86,23 @@ const Profile = () => {
             });
     }, [navigate, isStudent]);
 
-    const bestScore = testResults.length > 0
-        ? Math.max(...testResults.map((result) => result.totalScaled))
+    // Check-ins cover one section out of 800, so only full tests count towards the stats and charts
+    const fullTestResults = testResults.filter((result) => !result.isCheckIn);
+
+    const bestScore = fullTestResults.length > 0
+        ? Math.max(...fullTestResults.map((result) => result.totalScaled))
         : 0;
         
-    const latestScore = testResults.length > 0 
-        ? testResults[0].totalScaled 
+    const latestScore = fullTestResults.length > 0 
+        ? fullTestResults[0].totalScaled 
         : 0;
 
-    const averageScore = testResults.length > 0
-        ? Math.round(testResults.reduce((sum, result) => sum + result.totalScaled, 0) / testResults.length)
+    const averageScore = fullTestResults.length > 0
+        ? Math.round(fullTestResults.reduce((sum, result) => sum + result.totalScaled, 0) / fullTestResults.length)
         : 0;
 
-    const trend = testResults.length > 1
-        ? Math.round(((latestScore - testResults[1].totalScaled) / testResults[1].totalScaled) * 100)
+    const trend = fullTestResults.length > 1
+        ? Math.round(((latestScore - fullTestResults[1].totalScaled) / fullTestResults[1].totalScaled) * 100)
         : null;
 
     const summaryStats = [
@@ -200,7 +203,7 @@ const Profile = () => {
                         <div className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
                     )}
 
-                    {!isLoadingResults && !resultsError && testResults.length > 0 && (
+                    {!isLoadingResults && !resultsError && fullTestResults.length > 0 && (
                         <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
                             {summaryStats.map((stat) => (
                                 <div
@@ -218,10 +221,10 @@ const Profile = () => {
                         </div>
                     )}
 
-                    {!isLoadingResults && !resultsError && testResults.length > 0 && (
+                    {!isLoadingResults && !resultsError && fullTestResults.length > 0 && (
                         <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                            <ScoreTrendChart testResults={testResults} />
-                            <SectionPerformanceChart testResults={testResults} />
+                            <ScoreTrendChart testResults={fullTestResults} />
+                            <SectionPerformanceChart testResults={fullTestResults} />
                         </div>
                     )}
 

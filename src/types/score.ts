@@ -50,6 +50,7 @@ export interface ScoreReport {
     attemptId: string;
     isDiagnostic: boolean;
     isCustom: boolean;
+    isCheckIn: boolean;
     totalRaw: number;
     totalScaled: number;
     sections: SectionScore[];
