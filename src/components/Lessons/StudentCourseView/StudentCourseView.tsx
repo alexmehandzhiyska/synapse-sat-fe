@@ -105,9 +105,15 @@ const StudentCourseView = () => {
                                 {domainProgress.checkInTestId && (
                                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
                                         <span className="text-sm font-bold text-[#13385A]">Check-in test</span>
-                                        {domainProgress.isCheckInComplete ? (
+                                        {domainProgress.isCheckInComplete && (
                                             <span className="text-xs font-bold text-emerald-600">Completed</span>
-                                        ) : (
+                                        )}
+
+                                        {!domainProgress.isCheckInComplete && !domainProgress.lessons.every((lesson) => lesson.isWatched) && (
+                                            <span className="text-xs font-bold text-[#5A6B7B]">Watch all lessons to unlock</span>
+                                        )}
+
+                                        {!domainProgress.isCheckInComplete && domainProgress.lessons.every((lesson) => lesson.isWatched) && (
                                             <Link
                                                 to={`/practice-tests/${domainProgress.checkInTestId}`}
                                                 className="rounded-xl border-2 border-slate-200 px-4 py-2 text-xs font-bold text-[#13385A] transition hover:border-blue-200"
