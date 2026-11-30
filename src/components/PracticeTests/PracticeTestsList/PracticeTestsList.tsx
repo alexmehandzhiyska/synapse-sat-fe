@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPen } from '@fortawesome/free-solid-svg-icons';
 
 import authService from '../../../services/authService';
 import practiceTestService from '../../../services/practiceTestService';
 import type { PracticeTest } from '../../../types/practiceTest';
 import ConfirmModal from '../../common/ConfirmModal/ConfirmModal';
+import TestTitleEditForm from '../TestTitleEditForm/TestTitleEditForm';
 
 const PracticeTestsList = () => {
     const isTeacher = authService.getCurrentUser()?.role === 'teacher';
@@ -15,6 +18,7 @@ const PracticeTestsList = () => {
     const [error, setError] = useState('');
     const [deletingTestId, setDeletingTestId] = useState<string | null>(null);
     const [testPendingDeletion, setTestPendingDeletion] = useState<PracticeTest | null>(null);
+    const [editingTestId, setEditingTestId] = useState<string | null>(null);
 
     useEffect(() => {
         practiceTestService
@@ -29,6 +33,11 @@ const PracticeTestsList = () => {
                 setIsLoading(false);
             });
     }, []);
+
+    const handleTitleUpdated = (updatedTest: PracticeTest) => {
+        setTests((prev) => prev.map((item) => (item.id === updatedTest.id ? { ...item, title: updatedTest.title } : item)));
+        setEditingTestId(null);
+    };
 
     const handleDelete = async () => {
         if (!testPendingDeletion) {
@@ -131,9 +140,31 @@ const PracticeTestsList = () => {
                                             <span className="mb-1 block text-xs font-extrabold uppercase tracking-[0.18em] text-[#2f61c9]">
                                                 {test.type} · Digital SAT
                                             </span>
-                                            <h2 className="font-['Space_Grotesk'] text-2xl font-extrabold leading-tight text-[#13385A]">
-                                                {test.title}
-                                            </h2>
+                                            {editingTestId === test.id ? (
+                                                <TestTitleEditForm
+                                                    testId={test.id}
+                                                    title={test.title}
+                                                    onSave={handleTitleUpdated}
+                                                    onCancel={() => setEditingTestId(null)}
+                                                />
+                                            ) : (
+                                                <div className="flex items-center gap-3">
+                                                    <h2 className="font-['Space_Grotesk'] text-2xl font-extrabold leading-tight text-[#13385A]">
+                                                        {test.title}
+                                                    </h2>
+                                                    {isTeacher && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditingTestId(test.id)}
+                                                            aria-label="Edit test title"
+                                                            title="Edit test title"
+                                                            className="flex h-9 w-9 flex-none items-center justify-center rounded-xl border border-gray-200 text-[#5A6B7B] transition hover:border-blue-200 hover:text-[#2f61c9]"
+                                                        >
+                                                            <FontAwesomeIcon icon={faPen} className="h-3.5 w-3.5" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
     
                                         <div className="ml-auto flex flex-wrap items-center justify-end gap-3 px-2">

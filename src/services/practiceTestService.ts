@@ -1,4 +1,4 @@
-import type { CreatePracticeTestData, CreateQuestionData, FullPracticeTest, GenerateCustomPacketData, PracticeTest, Question, UpdateQuestionData } from '../types/practiceTest';
+import type { CreatePracticeTestData, CreateQuestionData, FullPracticeTest, GenerateCustomPacketData, PracticeTest, Question, UpdatePracticeTestData, UpdateQuestionData } from '../types/practiceTest';
 import { del, get, patch, post } from './requester';
 
 const getAll = (): Promise<PracticeTest[]> =>
@@ -25,9 +25,12 @@ const updateQuestion = (questionId: string, data: UpdateQuestionData): Promise<Q
 const deleteQuestion = (questionId: string): Promise<void> =>
     del<void>(`/practice-test/questions/${questionId}`);
 
+const update = (id: string, data: UpdatePracticeTestData): Promise<PracticeTest> =>
+    patch<PracticeTest>(`/practice-test/${id}`, { body: data });
+
 const remove = (id: string): Promise<void> =>
     del<void>(`/practice-test/${id}`);
 
-const practiceTestService = { getAll, getOne, getDiagnostic, create, generateCustomPacket, createQuestion, updateQuestion, deleteQuestion, remove };
+const practiceTestService = { getAll, getOne, getDiagnostic, create, generateCustomPacket, createQuestion, updateQuestion, deleteQuestion, update, remove };
 
 export default practiceTestService;

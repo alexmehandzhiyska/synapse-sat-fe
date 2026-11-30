@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
 
 import practiceTestService from '../../../services/practiceTestService';
-import type { FullPracticeTest, Question } from '../../../types/practiceTest';
+import type { FullPracticeTest, PracticeTest, Question } from '../../../types/practiceTest';
 import ConfirmModal from '../../common/ConfirmModal/ConfirmModal';
 import { MODULE_VARIANT_LABELS, SECTION_LABELS } from '../../../constants/labels';
+
 import QuestionCard from './QuestionCard/QuestionCard';
+import TestTitleEditForm from '../TestTitleEditForm/TestTitleEditForm';
 
 const replaceQuestionInTest = (test: FullPracticeTest, updatedQuestion: Question): FullPracticeTest => ({
     ...test,
@@ -54,6 +56,7 @@ const ReviewQuestions = () => {
     const [error, setError] = useState('');
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+    const [isEditingTitle, setIsEditingTitle] = useState(false);
 
     useEffect(() => {
         if (!testId) {
@@ -77,6 +80,11 @@ const ReviewQuestions = () => {
 
     const handleQuestionDeleted = (questionId: string) => {
         setTest((prev) => (prev ? removeQuestionFromTest(prev, questionId) : prev));
+    };
+
+    const handleTitleUpdated = (updatedTest: PracticeTest) => {
+        setTest((prev) => (prev ? { ...prev, title: updatedTest.title } : prev));
+        setIsEditingTitle(false);
     };
 
     const handleDeleteTest = async () => {
@@ -130,10 +138,30 @@ const ReviewQuestions = () => {
                             )}
                         </div>
 
-                        {test && (
-                            <p className="text-lg font-semibold leading-8 text-[#5A6B7B]">
-                                {test.title}
-                            </p>
+                        {test && isEditingTitle && (
+                            <TestTitleEditForm
+                                testId={test.id}
+                                title={test.title}
+                                onSave={handleTitleUpdated}
+                                onCancel={() => setIsEditingTitle(false)}
+                            />
+                        )}
+
+                        {test && !isEditingTitle && (
+                            <div className="flex items-center gap-3">
+                                <p className="text-lg font-semibold leading-8 text-[#5A6B7B]">
+                                    {test.title}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsEditingTitle(true)}
+                                    aria-label="Edit test title"
+                                    title="Edit test title"
+                                    className="flex h-9 w-9 flex-none items-center justify-center rounded-xl border border-gray-200 text-[#5A6B7B] transition hover:border-blue-200 hover:text-[#2f61c9]"
+                                >
+                                    <FontAwesomeIcon icon={faPen} className="h-3.5 w-3.5" />
+                                </button>
+                            </div>
                         )}
                     </div>
 

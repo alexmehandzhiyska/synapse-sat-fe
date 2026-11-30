@@ -39,6 +39,10 @@ export type CreatePracticeTestData = {
     domain?: Domain;
 }
 
+export type UpdatePracticeTestData = {
+    title: string;
+}
+
 export interface AnswerChoice {
     id: string;
     label: string;
