@@ -20,7 +20,7 @@ const logIn = (email = 'pencho@test.com', password = 'Password1!') => {
 
 describe('Login', () => {
     beforeEach(() => {
-        vi.stubGlobal('location', { href: '/login' });
+        vi.stubGlobal('location', { assign: vi.fn() });
         vi.mocked(authService.login).mockReset().mockResolvedValue({
             success: true,
             message: 'Logged in',
@@ -72,7 +72,7 @@ describe('Login', () => {
         logIn();
 
         await waitFor(() => {
-            expect(window.location.href).toBe('/');
+            expect(window.location.assign).toHaveBeenCalledWith('/');
         });
     });
 
@@ -93,7 +93,7 @@ describe('Login', () => {
 
         expect(await screen.findByText('Invalid email or password')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
-        expect(window.location.href).toBe('/login');
+        expect(window.location.assign).not.toHaveBeenCalled();
     });
 
     it('shows fallback error for non-error rejection', async () => {

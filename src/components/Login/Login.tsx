@@ -17,7 +17,7 @@ const Login = () => {
 
         try {
             await authService.login(data);
-            window.location.href = '/';
+            window.location.assign('/');
         } catch (error) {
             setSubmitError(error instanceof Error ? error.message : 'Login failed.');
         }
