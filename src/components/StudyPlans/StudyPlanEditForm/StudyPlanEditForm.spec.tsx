@@ -160,6 +160,36 @@ describe('StudyPlanEditForm', () => {
         expect(studyPlanService.upsert).not.toHaveBeenCalled();
     });
 
+    it('allows saved past start date in date picker', async () => {
+        vi.mocked(studyPlanService.getOne).mockResolvedValue({ ...studyPlan, prepStartDate: '2027-01-05' });
+        await renderLoadedForm();
+
+        expect(getPrepStartDateInput()).toHaveAttribute('min', '2027-01-05');
+    });
+
+    it('saves started plan with unchanged start date', async () => {
+        vi.mocked(studyPlanService.getOne).mockResolvedValue({ ...studyPlan, prepStartDate: '2027-01-05' });
+        await renderLoadedForm();
+
+        fireEvent.change(getGoalScoreSlider(), { target: { value: '1500' } });
+        save();
+
+        await waitFor(() => {
+            expect(studyPlanService.upsert).toHaveBeenCalledWith({ goalScore: 1500, testDate: '2027-03-13', prepStartDate: '2027-01-05' });
+        });
+    });
+
+    it('shows error when started plan gets another past start date', async () => {
+        vi.mocked(studyPlanService.getOne).mockResolvedValue({ ...studyPlan, prepStartDate: '2027-01-05' });
+        await renderLoadedForm();
+
+        changePrepStartDate('2027-01-07');
+        save();
+
+        expect(screen.getByText('Your starting date needs to be today or later.')).toBeInTheDocument();
+        expect(studyPlanService.upsert).not.toHaveBeenCalled();
+    });
+
     it('shows error when prep start date is after test date', async () => {
         await renderLoadedForm();
 

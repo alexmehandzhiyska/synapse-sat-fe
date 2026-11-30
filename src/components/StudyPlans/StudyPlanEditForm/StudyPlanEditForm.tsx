@@ -16,6 +16,7 @@ const StudyPlanEditForm = () => {
     const [goalScore, setGoalScore] = useState<number | null>(null);
     const [testDate, setTestDate] = useState('');
     const [prepStartDate, setPrepStartDate] = useState('');
+    const [savedPrepStartDate, setSavedPrepStartDate] = useState('');
     const [testDates, setTestDates] = useState<string[]>([]);
 
     const [isLoading, setIsLoading] = useState(true);
@@ -26,6 +27,9 @@ const StudyPlanEditForm = () => {
     const [fieldError, setFieldError] = useState('');
 
     const today = new Date().toISOString().split('T')[0];
+
+    // A plan that has already started keeps its past start date - only a newly picked date must be today or later
+    const earliestStartDateAllowed = savedPrepStartDate && savedPrepStartDate < today ? savedPrepStartDate : today;
 
     useEffect(() => {
         if (!localStorage.getItem('accessToken')) {
@@ -41,6 +45,7 @@ const StudyPlanEditForm = () => {
                     setGoalScore(plan.goalScore);
                     setTestDate(plan.testDate);
                     setPrepStartDate(plan.prepStartDate);
+                    setSavedPrepStartDate(plan.prepStartDate);
                 }
             })
             .catch(() => {
@@ -59,7 +64,7 @@ const StudyPlanEditForm = () => {
             return;
         }
 
-        if (prepStartDate < today) {
+        if (prepStartDate !== savedPrepStartDate && prepStartDate < today) {
             setFieldError('Your starting date needs to be today or later.');
             return;
         }
@@ -154,7 +159,7 @@ const StudyPlanEditForm = () => {
                             </span>
                             <input
                                 type="date"
-                                min={today}
+                                min={earliestStartDateAllowed}
                                 max={testDate || undefined}
                                 value={prepStartDate}
                                 onChange={(event) => setPrepStartDate(event.target.value)}
