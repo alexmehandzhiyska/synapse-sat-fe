@@ -133,7 +133,7 @@ const QuestionCard = ({ question, sectionName, onUpdated, onDeleted }: QuestionC
             {isDeleteConfirmOpen && (
                 <ConfirmModal
                     title="Delete question?"
-                    message={`Delete Q${question.position}? Student answers to it will be removed and their scores for this test recalculated.`}
+                    message={`Delete Q${question.position}? This can't be undone.`}
                     cancelLabel="Cancel"
                     confirmLabel="Delete"
                     confirmVariant="danger"
