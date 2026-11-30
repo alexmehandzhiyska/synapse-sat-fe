@@ -170,10 +170,20 @@ describe('StudentCourseView', () => {
         expect(screen.queryByTitle('Lesson 3')).not.toBeInTheDocument();
     });
 
-    it('links to incomplete check-in test', async () => {
+    it('links to incomplete check-in test once all lessons are watched', async () => {
+        vi.mocked(lessonsService.getProgress).mockResolvedValue([
+            { ...currentDomain, lessons: currentDomain.lessons.map((lesson) => ({ ...lesson, isWatched: true })) },
+        ]);
         await renderLoadedView();
 
         expect(within(getDomainCard('Algebra')).getByRole('link', { name: 'Take check-in test' })).toHaveAttribute('href', '/practice-tests/test-2');
+    });
+
+    it('locks check-in test until all lessons are watched', async () => {
+        await renderLoadedView();
+
+        expect(within(getDomainCard('Algebra')).getByText('Watch all lessons to unlock')).toBeInTheDocument();
+        expect(within(getDomainCard('Algebra')).queryByRole('link', { name: 'Take check-in test' })).not.toBeInTheDocument();
     });
 
     it('shows completed label for completed check-in test', async () => {
