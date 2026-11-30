@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
 
@@ -20,6 +20,30 @@ const replaceQuestionInTest = (test: FullPracticeTest, updatedQuestion: Question
             ),
         })),
     })),
+});
+
+// Move the questions after the deleted one up a position
+const removeQuestionFromTest = (test: FullPracticeTest, questionId: string): FullPracticeTest => ({
+    ...test,
+    sections: test.sections.map((section) => ({
+        ...section,
+        modules: section.modules.map((module) => {
+            const deleted = module.questions.find((question) => question.id === questionId);
+
+            if (!deleted) {
+                return module;
+            }
+
+            return {
+                ...module,
+                questions: module.questions
+                    .filter((question) => question.id !== questionId)
+                    .map((question) =>
+                        question.position > deleted.position ? { ...question, position: question.position - 1 } : question,
+                    ),
+            };
+        })
+    }))
 });
 
 const ReviewQuestions = () => {
@@ -51,6 +75,10 @@ const ReviewQuestions = () => {
         setTest((prev) => (prev ? replaceQuestionInTest(prev, updatedQuestion) : prev));
     };
 
+    const handleQuestionDeleted = (questionId: string) => {
+        setTest((prev) => (prev ? removeQuestionFromTest(prev, questionId) : prev));
+    };
+
     const handleDeleteTest = async () => {
         if (!test) {
             return;
@@ -73,29 +101,39 @@ const ReviewQuestions = () => {
         <>
             <section className="min-h-[calc(100vh-73px)] bg-[#f4f7fb] px-6 py-12 sm:px-10 lg:px-16">
                 <div className="mx-auto max-w-4xl">
-                    <div className="mb-9 flex flex-wrap items-start justify-between gap-6">
-                        <div>
-                            <h1 className="mb-3 font-['Space_Grotesk'] text-4xl font-extrabold leading-tight text-[#13385A] sm:text-5xl">
+                    <div className="mb-9">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-6">
+                            <h1 className="font-['Space_Grotesk'] text-4xl font-extrabold leading-tight text-[#13385A] sm:text-5xl">
                                 Review questions
                             </h1>
+
                             {test && (
-                                <p className="text-lg font-semibold leading-8 text-[#5A6B7B]">
-                                    {test.title}
-                                </p>
+                                <div className="flex flex-none items-center gap-3">
+                                    <Link
+                                        to={`/practice-tests/${test.id}/questions/add`}
+                                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#2f61c9] px-5 text-sm font-extrabold text-white transition-all duration-300 hover:bg-[#244fa8]"
+                                    >
+                                        Add question
+                                    </Link>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsDeleteConfirmOpen(true)}
+                                        disabled={isDeleting}
+                                        aria-label="Delete test"
+                                        title="Delete test"
+                                        className="flex h-11 w-11 flex-none items-center justify-center rounded-xl border border-red-200 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        <FontAwesomeIcon icon={faTrash} className="h-4 w-4" />
+                                    </button>
+                                </div>
                             )}
                         </div>
 
                         {test && (
-                            <button
-                                type="button"
-                                onClick={() => setIsDeleteConfirmOpen(true)}
-                                disabled={isDeleting}
-                                aria-label="Delete test"
-                                title="Delete test"
-                                className="flex h-11 w-11 flex-none items-center justify-center rounded-xl border border-red-200 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                <FontAwesomeIcon icon={faTrash} className="h-4 w-4" />
-                            </button>
+                            <p className="text-lg font-semibold leading-8 text-[#5A6B7B]">
+                                {test.title}
+                            </p>
                         )}
                     </div>
 
@@ -146,6 +184,7 @@ const ReviewQuestions = () => {
                                                         question={question}
                                                         sectionName={section.name}
                                                         onUpdated={handleQuestionUpdated}
+                                                        onDeleted={handleQuestionDeleted}
                                                     />
                                                 ))}
                                             </div>

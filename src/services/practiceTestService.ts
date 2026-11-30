@@ -22,9 +22,12 @@ const createQuestion = (moduleId: string, data: CreateQuestionData): Promise<Que
 const updateQuestion = (questionId: string, data: UpdateQuestionData): Promise<Question> =>
     patch<Question>(`/practice-test/questions/${questionId}`, { body: data });
 
+const deleteQuestion = (questionId: string): Promise<void> =>
+    del<void>(`/practice-test/questions/${questionId}`);
+
 const remove = (id: string): Promise<void> =>
     del<void>(`/practice-test/${id}`);
 
-const practiceTestService = { getAll, getOne, getDiagnostic, create, generateCustomPacket, createQuestion, updateQuestion, remove };
+const practiceTestService = { getAll, getOne, getDiagnostic, create, generateCustomPacket, createQuestion, updateQuestion, deleteQuestion, remove };
 
 export default practiceTestService;
