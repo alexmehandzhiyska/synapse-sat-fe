@@ -169,6 +169,7 @@ const clickButton = (name: string) => {
 
 describe('PracticeTest', () => {
     beforeEach(() => {
+        localStorage.clear();
         navigate.mockReset();
         vi.mocked(practiceTestService.getOne).mockReset().mockResolvedValue(standardTest);
         vi.mocked(testAttemptService.startOrResume).mockReset().mockResolvedValue(attempt);
@@ -327,6 +328,18 @@ describe('PracticeTest', () => {
         expect(screen.getByText('Statuses answered,current,skipped')).toBeInTheDocument();
     });
 
+    it('keeps skipped questions after reopening test', async () => {
+        await renderLoadedPage();
+
+        clickButton('Next');
+        clickButton('Next');
+        cleanup();
+        await renderLoadedPage();
+        clickButton('Toggle navigator');
+
+        expect(screen.getByText('Statuses current,skipped,unreached')).toBeInTheDocument();
+    });
+
     it('jumps to question from navigator and closes it', async () => {
         await renderLoadedPage();
 
@@ -457,6 +470,18 @@ describe('PracticeTest', () => {
 
         expect(testAttemptService.submit).toHaveBeenCalledWith('attempt-1');
         expect(testAttemptService.advanceModule).not.toHaveBeenCalled();
+    });
+
+    it('forgets visited questions after submitting', async () => {
+        vi.mocked(testAttemptService.startOrResume).mockResolvedValue(lastModuleAttempt);
+        localStorage.setItem('visitedQuestions:attempt-1', JSON.stringify(['q7']));
+        await renderLoadedPage();
+
+        clickButton('Finish test');
+
+        await waitFor(() => {
+            expect(localStorage.getItem('visitedQuestions:attempt-1')).toBeNull();
+        });
     });
 
     it('disables finish while submitting', async () => {

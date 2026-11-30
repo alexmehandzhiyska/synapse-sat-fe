@@ -42,6 +42,10 @@ const getModuleEndsAt = (secondsRemaining: number) => Date.now() + secondsRemain
 const getSecondsUntil = (endsAt: number) => Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Visited questions are kept in the browser, so skipped questions still show as skipped after leaving and resuming the test
+const getVisitedStorageKey = (attemptId: string) => `visitedQuestions:${attemptId}`;
+const loadVisitedQuestionIds = (attemptId: string) => new Set<string>(JSON.parse(localStorage.getItem(getVisitedStorageKey(attemptId)) ?? '[]'));
+
 const flattenModules = (test: FullPracticeTest, moduleRoutes: ModuleRoutes): TestModule[] => {
     if (test.type === 'check_in') {
         // A check-in test has no modules - just one flat list of questions.
@@ -110,6 +114,7 @@ const PracticeTest = () => {
             .then(([fetchedTest, fetchedAttempt]) => {
                 setTest(fetchedTest);
                 setAttemptId(fetchedAttempt.id);
+                setVisitedQuestionIds(loadVisitedQuestionIds(fetchedAttempt.id));
                 setModuleRoutes(fetchedAttempt.moduleRoutes);
                 
                 // A check-in test is always one flat module
@@ -144,26 +149,6 @@ const PracticeTest = () => {
     const modules = useMemo(() => (test ? flattenModules(test, moduleRoutes) : []), [test, moduleRoutes]);
     const isTimed = test !== null && isFullTestType(test.type);
 
-    // Mark the question currently on screen as visited
-    useEffect(() => {
-        const question = modules[currentModuleIndex]?.questions[currentQuestionIndex];
-
-        if (!question) {
-            return;
-        }
-
-        setVisitedQuestionIds((prev) => {
-            if (prev.has(question.id)) {
-                return prev;
-            }
-
-            const next = new Set(prev);
-            next.add(question.id);
-
-            return next;
-        });
-    }, [modules, currentModuleIndex, currentQuestionIndex]);
-
     const handleSelect = (questionId: string, choiceId: string | null) => {
         if (!attemptId) {
             return;
@@ -182,6 +167,15 @@ const PracticeTest = () => {
     const handleNavigate = (index: number) => {
         if (index < 0 || index >= modules[currentModuleIndex].questions.length) {
             return;
+        }
+
+        // Mark the question being left as visited
+        const leftQuestionId = modules[currentModuleIndex].questions[currentQuestionIndex].id;
+
+        if (attemptId && !visitedQuestionIds.has(leftQuestionId)) {
+            const nextVisitedQuestionIds = new Set(visitedQuestionIds).add(leftQuestionId);
+            setVisitedQuestionIds(nextVisitedQuestionIds);
+            localStorage.setItem(getVisitedStorageKey(attemptId), JSON.stringify([...nextVisitedQuestionIds]));
         }
 
         setCurrentQuestionIndex(index);
@@ -217,6 +211,7 @@ const PracticeTest = () => {
         testAttemptService
             .submit(attemptId)
             .then(() => {
+                localStorage.removeItem(getVisitedStorageKey(attemptId));
                 navigate(`/practice-tests/${testId}/results/${attemptId}`);
             })
             .catch(() => {
