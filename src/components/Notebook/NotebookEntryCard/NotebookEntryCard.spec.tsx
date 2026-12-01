@@ -101,6 +101,22 @@ describe('NotebookEntryCard', () => {
         expect(screen.getByText('Prompt ▾')).toBeInTheDocument();
     });
 
+    it('expands question with space', () => {
+        renderCard();
+
+        fireEvent.keyDown(screen.getByText('Prompt ▸'), { key: ' ' });
+
+        expect(screen.getByText('Prompt ▾')).toBeInTheDocument();
+    });
+
+    it('ignores other keys', () => {
+        renderCard();
+
+        fireEvent.keyDown(screen.getByText('Prompt ▸'), { key: 'Tab' });
+
+        expect(screen.getByText('Prompt ▸')).toBeInTheDocument();
+    });
+
     it('collapses question on second click', () => {
         renderCard();
         expandQuestion();

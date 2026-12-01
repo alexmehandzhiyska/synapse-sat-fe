@@ -112,5 +112,18 @@ describe('requester', () => {
 
             await expect(get('/practice-test')).rejects.toThrow('Something went wrong.');
         });
+
+        it('logs out and redirects to login on expired session', async () => {
+            const removeItem = vi.fn();
+            vi.stubGlobal('localStorage', { getItem: vi.fn().mockReturnValue('access-token'), removeItem });
+            vi.stubGlobal('location', { href: '/profile' });
+            givenResponse(JSON.stringify({ message: 'Unauthorized' }), 401);
+
+            await expect(get('/users/me', { auth: true })).rejects.toThrow('Unauthorized');
+
+            expect(removeItem).toHaveBeenCalledWith('accessToken');
+            expect(removeItem).toHaveBeenCalledWith('user');
+            expect(window.location.href).toBe('/login');
+        });
     });
 });

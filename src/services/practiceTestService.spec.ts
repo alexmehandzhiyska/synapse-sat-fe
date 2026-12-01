@@ -95,6 +95,23 @@ describe('practiceTestService', () => {
         });
     });
 
+    describe('deleteQuestion', () => {
+        it('deletes question', async () => {
+            await practiceTestService.deleteQuestion('question-1');
+
+            expect(del).toHaveBeenCalledWith('/practice-test/questions/question-1');
+        });
+    });
+
+    describe('update', () => {
+        it('updates test title', async () => {
+            const result = await practiceTestService.update('test-1', { title: 'Title' });
+
+            expect(patch).toHaveBeenCalledWith('/practice-test/test-1', { body: { title: 'Title' } });
+            expect(result).toBe('patch-result');
+        });
+    });
+
     describe('remove', () => {
         it('deletes the given practice test', async () => {
             await practiceTestService.remove('test-1');

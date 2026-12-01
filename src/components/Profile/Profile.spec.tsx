@@ -296,6 +296,34 @@ describe('Profile', () => {
         expect(resultLink.getByText('Total').nextElementSibling).toHaveTextContent('1300');
     });
 
+    it('leaves packets and check-ins out of stats and charts', async () => {
+        vi.mocked(testAttemptService.getAllCompleted).mockResolvedValue([
+            { ...createResult('3', 200), isCustom: true },
+            { ...createResult('2', 700), isCheckIn: true },
+            createResult('1', 1200),
+        ]);
+
+        await renderLoadedProfile();
+
+        expect(getStat('Best score')).toHaveTextContent('1200');
+        expect(getStat('Latest score')).toHaveTextContent('1200');
+        expect(getStat('Average score')).toHaveTextContent('1200');
+        expect(screen.getByText('Score trend for 1 results')).toBeInTheDocument();
+        expect(getResultLink('Test 3')).toBeInTheDocument();
+        expect(getResultLink('Test 2')).toBeInTheDocument();
+    });
+
+    it('shows packet as number correct in history', async () => {
+        vi.mocked(testAttemptService.getAllCompleted).mockResolvedValue([{ ...createResult('1', 200), isCustom: true, totalRaw: 3, totalQuestions: 4 }]);
+
+        await renderLoadedProfile();
+
+        const resultLink = within(getResultLink('Test 1'));
+
+        expect(resultLink.getByText('Correct').nextElementSibling).toHaveTextContent('3 / 4');
+        expect(resultLink.queryByText('Total')).not.toBeInTheDocument();
+    });
+
     it('hides study plan and test results for teacher', async () => {
         vi.mocked(authService.getCurrentUser).mockReturnValue({ role: 'teacher' } as AuthUser);
 

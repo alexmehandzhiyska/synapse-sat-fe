@@ -97,6 +97,12 @@ describe('SectionPerformanceChart', () => {
         expect(chart.data).toEqual([{ date: '2027-01-10T12:00:00Z', readingWriting: null, math: 650 }]);
     });
 
+    it('plots missing math score as null', () => {
+        render(<SectionPerformanceChart testResults={[createResult('result-1', '2027-01-10T12:00:00Z', [{ name: 'reading_writing', scaled: 600 }])]} />);
+
+        expect(chart.data).toEqual([{ date: '2027-01-10T12:00:00Z', readingWriting: 600, math: null }]);
+    });
+
     it('pads score axis around both sections', () => {
         render(<SectionPerformanceChart testResults={testResults} />);
 

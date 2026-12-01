@@ -34,18 +34,14 @@ const TeacherCourseView = () => {
         loadLessons();
     }, []);
 
-    const handleDelete = async () => {
-        if (!lessonPendingDeletion) {
-            return;
-        }
-
+    const handleDelete = async (lessonToDelete: Lesson) => {
         setLessonPendingDeletion(null);
         setError('');
-        setDeletingLessonId(lessonPendingDeletion.id);
+        setDeletingLessonId(lessonToDelete.id);
 
         try {
-            await lessonsService.deleteLesson(lessonPendingDeletion.id);
-            setLessons((prev) => prev.filter((item) => item.id !== lessonPendingDeletion.id));
+            await lessonsService.deleteLesson(lessonToDelete.id);
+            setLessons((prev) => prev.filter((item) => item.id !== lessonToDelete.id));
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong.');
         } finally {
@@ -138,7 +134,7 @@ const TeacherCourseView = () => {
                     confirmLabel="Delete"
                     confirmVariant="danger"
                     onCancel={() => setLessonPendingDeletion(null)}
-                    onConfirm={handleDelete}
+                    onConfirm={() => handleDelete(lessonPendingDeletion)}
                 />
             )}
         </>

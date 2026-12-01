@@ -134,11 +134,12 @@ const lastModuleAttempt: TestAttempt = {
     moduleRoutes: { reading_writing: 'hard', math: 'hard' },
 };
 
-const renderPage = () => {
+const renderPage = (path = '/practice-tests/test-1') => {
     render(
-        <MemoryRouter initialEntries={['/practice-tests/test-1']}>
+        <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route path="/practice-tests/:testId" element={<PracticeTest />} />
+                <Route path="/practice-tests" element={<PracticeTest />} />
             </Routes>
         </MemoryRouter>,
     );
@@ -191,6 +192,14 @@ describe('PracticeTest', () => {
 
         expect(screen.queryByRole('button', { name: 'Exit' })).not.toBeInTheDocument();
         expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    });
+
+    it('keeps loading without test id', () => {
+        renderPage('/practice-tests');
+
+        expect(practiceTestService.getOne).not.toHaveBeenCalled();
+        expect(testAttemptService.startOrResume).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Exit' })).not.toBeInTheDocument();
     });
 
     it('shows error when loading fails', async () => {
@@ -328,6 +337,16 @@ describe('PracticeTest', () => {
         expect(screen.getByText('Statuses answered,current,skipped')).toBeInTheDocument();
     });
 
+    it('saves question as visited only once', async () => {
+        await renderLoadedPage();
+
+        clickButton('Next');
+        clickButton('Back');
+        clickButton('Next');
+
+        expect(JSON.parse(localStorage.getItem('visitedQuestions:attempt-1')!)).toEqual(['q1', 'q2']);
+    });
+
     it('keeps skipped questions after reopening test', async () => {
         await renderLoadedPage();
 
@@ -402,6 +421,16 @@ describe('PracticeTest', () => {
         await advanceTime(15000);
 
         expect(testAttemptService.updateTimeRemaining).toHaveBeenCalledWith('attempt-1', 1905);
+    });
+
+    it('keeps test running when saving time left fails', async () => {
+        vi.mocked(testAttemptService.updateTimeRemaining).mockRejectedValue(new Error('Server error'));
+        await renderWithFakeTimers();
+
+        await advanceTime(15000);
+
+        expect(testAttemptService.updateTimeRemaining).toHaveBeenCalledWith('attempt-1', 1905);
+        expect(screen.getByText('Timer 1905')).toBeInTheDocument();
     });
 
     it('moves to routed module after interstitial', async () => {
@@ -508,6 +537,18 @@ describe('PracticeTest', () => {
         await advanceTime(1000);
 
         expect(screen.getByText('Timer 2099')).toBeInTheDocument();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('shows error when check-in submit fails', async () => {
+        vi.mocked(practiceTestService.getOne).mockResolvedValue(checkInTest);
+        vi.mocked(testAttemptService.submit).mockRejectedValue(new Error('Server error'));
+        await renderLoadedPage();
+
+        clickButton('Finish test');
+
+        expect(await screen.findByText('We couldn\'t submit the test. Try again.')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Finish test' })).toBeEnabled();
         expect(navigate).not.toHaveBeenCalled();
     });
 

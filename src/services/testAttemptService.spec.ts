@@ -21,6 +21,15 @@ describe('testAttemptService', () => {
         });
     });
 
+    describe('getUnfinishedPackets', () => {
+        it('fetches unfinished packets with token', async () => {
+            const result = await testAttemptService.getUnfinishedPackets();
+
+            expect(get).toHaveBeenCalledWith('/test-attempts/unfinished-packets', { auth: true });
+            expect(result).toBe('get-result');
+        });
+    });
+
     describe('startOrResume', () => {
         it('starts or resumes the given test', async () => {
             const result = await testAttemptService.startOrResume('test-1');
@@ -41,6 +50,14 @@ describe('testAttemptService', () => {
             await testAttemptService.upsertAnswer('attempt-1', 'question-1', null);
 
             expect(put).toHaveBeenCalledWith('/test-attempts/attempt-1/answers/question-1', { body: { selectedChoiceId: null } });
+        });
+    });
+
+    describe('updateTimeRemaining', () => {
+        it('saves seconds left in module', async () => {
+            await testAttemptService.updateTimeRemaining('attempt-1', 120);
+
+            expect(put).toHaveBeenCalledWith('/test-attempts/attempt-1/time-remaining', { body: { secondsRemaining: 120 } });
         });
     });
 

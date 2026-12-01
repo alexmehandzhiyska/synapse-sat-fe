@@ -52,7 +52,7 @@ const flattenModules = (test: FullPracticeTest, moduleRoutes: ModuleRoutes): Tes
         const questions = test.sections.flatMap((section) => section.modules.flatMap((module) => module.questions));
 
         return [{
-            sectionName: test.sections[0]?.name ?? 'reading_writing',
+            sectionName: test.sections[0].name,
             position: 1,
             questions,
         }];
@@ -150,15 +150,11 @@ const PracticeTest = () => {
     const isTimed = test !== null && isFullTestType(test.type);
 
     const handleSelect = (questionId: string, choiceId: string | null) => {
-        if (!attemptId) {
-            return;
-        }
-
         setAnswers((prev) => ({ ...prev, [questionId]: choiceId }));
         setSaveError('');
 
         testAttemptService
-            .upsertAnswer(attemptId, questionId, choiceId)
+            .upsertAnswer(attemptId!, questionId, choiceId)
             .catch(() => {
                 setSaveError("We couldn't save your answer. Check your connection.");
             });
@@ -172,10 +168,10 @@ const PracticeTest = () => {
         // Mark the question being left as visited
         const leftQuestionId = modules[currentModuleIndex].questions[currentQuestionIndex].id;
 
-        if (attemptId && !visitedQuestionIds.has(leftQuestionId)) {
+        if (!visitedQuestionIds.has(leftQuestionId)) {
             const nextVisitedQuestionIds = new Set(visitedQuestionIds).add(leftQuestionId);
             setVisitedQuestionIds(nextVisitedQuestionIds);
-            localStorage.setItem(getVisitedStorageKey(attemptId), JSON.stringify([...nextVisitedQuestionIds]));
+            localStorage.setItem(getVisitedStorageKey(attemptId!), JSON.stringify([...nextVisitedQuestionIds]));
         }
 
         setCurrentQuestionIndex(index);
@@ -187,8 +183,8 @@ const PracticeTest = () => {
     };
 
     const handleExit = async () => {
-        if (moduleEndsAt !== null && attemptId) {
-            await testAttemptService.updateTimeRemaining(attemptId, getSecondsUntil(moduleEndsAt)).catch(() => {});
+        if (moduleEndsAt !== null) {
+            await testAttemptService.updateTimeRemaining(attemptId!, getSecondsUntil(moduleEndsAt)).catch(() => {});
         }
 
         navigate('/practice-tests');
@@ -201,17 +197,13 @@ const PracticeTest = () => {
     };
 
     const finishTest = () => {
-        if (!attemptId) {
-            return;
-        }
-
         setIsSubmitting(true);
         setSaveError('');
 
         testAttemptService
-            .submit(attemptId)
+            .submit(attemptId!)
             .then(() => {
-                localStorage.removeItem(getVisitedStorageKey(attemptId));
+                localStorage.removeItem(getVisitedStorageKey(attemptId!));
                 navigate(`/practice-tests/${testId}/results/${attemptId}`);
             })
             .catch(() => {
@@ -222,10 +214,6 @@ const PracticeTest = () => {
     };
 
     const handleFinishModule = () => {
-        if (!attemptId) {
-            return;
-        }
-
         // Stop the clock while the module is being finished
         setModuleEndsAt(null);
 
@@ -241,7 +229,7 @@ const PracticeTest = () => {
 
         // Once the current module is finished, hold intersitial for a bit and then transition to next module
         // The interstitial also stays until the backend says which module 2 the student was routed to
-        Promise.all([testAttemptService.advanceModule(attemptId), wait(MODULE_TRANSITION_MS)])
+        Promise.all([testAttemptService.advanceModule(attemptId!), wait(MODULE_TRANSITION_MS)])
             .then(([updatedAttempt]) => {
                 setModuleRoutes(updatedAttempt.moduleRoutes);
                 moveToNextModule();
@@ -260,12 +248,11 @@ const PracticeTest = () => {
         setIsNavigatorOpen(false);
         setIsTransitioning(false);
 
-        if (test && isFullTestType(test.type)) {
-            const nextModuleSeconds = MODULE_TIME_LIMITS[test.type][modules[nextModuleIndex].sectionName];
+        // Only full tests have more than one module, and every full test module is timed
+        const nextModuleSeconds = MODULE_TIME_LIMITS[test!.type as FullTestType][modules[nextModuleIndex].sectionName];
 
-            setSecondsRemaining(nextModuleSeconds);
-            setModuleEndsAt(getModuleEndsAt(nextModuleSeconds));
-        }
+        setSecondsRemaining(nextModuleSeconds);
+        setModuleEndsAt(getModuleEndsAt(nextModuleSeconds));
     };
 
     // Module ends on its own when the time runs out
@@ -293,12 +280,12 @@ const PracticeTest = () => {
 
     // Save the time left every 15 seconds, in case the student leaves without the Exit button (closing the tab, refreshing, etc.)
     useEffect(() => {
-        if (moduleEndsAt === null || !attemptId) {
+        if (moduleEndsAt === null) {
             return;
         }
 
         const interval = setInterval(() => {
-            testAttemptService.updateTimeRemaining(attemptId, getSecondsUntil(moduleEndsAt)).catch(() => {});
+            testAttemptService.updateTimeRemaining(attemptId!, getSecondsUntil(moduleEndsAt)).catch(() => {});
         }, TIME_SAVE_INTERVAL_MS);
 
         return () => clearInterval(interval);
@@ -319,7 +306,7 @@ const PracticeTest = () => {
                     <h2 className="mb-2 font-['Space_Grotesk'] text-xl font-extrabold">
                         We couldn't load the test
                     </h2>
-                    <p className="mb-6 font-semibold">{error || 'Please try again later.'}</p>
+                    <p className="mb-6 font-semibold">{error}</p>
                     <Link
                         to="/practice-tests"
                         className="inline-flex rounded-xl bg-[#13385A] px-5 py-2.5 font-bold text-white"

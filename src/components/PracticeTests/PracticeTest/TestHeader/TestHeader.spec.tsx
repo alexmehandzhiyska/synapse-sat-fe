@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TestHeader from './TestHeader';
 
-const renderHeader = (moduleLabel: string) => {
+const renderHeader = (moduleLabel: string, secondsRemaining?: number) => {
     const onExit = vi.fn();
-    render(<TestHeader title="Test 1" sectionLabel="Math" moduleLabel={moduleLabel} onExit={onExit} />);
+    render(<TestHeader title="Test 1" sectionLabel="Math" moduleLabel={moduleLabel} secondsRemaining={secondsRemaining} onExit={onExit} />);
 
     return { onExit };
 };
@@ -31,6 +31,18 @@ describe('TestHeader', () => {
         renderHeader('');
 
         expect(screen.getByText('Math')).toBeInTheDocument();
+    });
+
+    it('shows timer for timed test', () => {
+        renderHeader('Module 1', 90);
+
+        expect(screen.getByRole('timer')).toHaveTextContent('1:30');
+    });
+
+    it('hides timer for untimed test', () => {
+        renderHeader('Module 1');
+
+        expect(screen.queryByRole('timer')).not.toBeInTheDocument();
     });
 
     it('calls onExit when exit is clicked', () => {
