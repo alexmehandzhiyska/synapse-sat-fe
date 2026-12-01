@@ -36,7 +36,7 @@ const RequestCodeStep = ({ onSuccess }: RequestCodeStepProps) => {
                 <input
                     type="email"
                     className="h-14 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-base font-semibold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
-                    placeholder="pen4o@gmail.com"
+                    placeholder="pen4o@example.com"
                     {...register('email', {
                         required: 'Email address is required',
                     })}
