@@ -58,19 +58,11 @@ describe('AddPracticeTest', () => {
         renderForm();
 
         expect(getTypeSelect()).toHaveValue('standard');
-        expect(getOptionLabels(getTypeSelect())).toEqual(['Standard', 'Diagnostic', 'Check-in']);
+        expect(getOptionLabels(getTypeSelect())).toEqual(['Standard', 'Check-in']);
     });
 
     it('hides domain for standard test', () => {
         renderForm();
-
-        expect(getDomainSelect()).not.toBeInTheDocument();
-    });
-
-    it('hides domain for diagnostic test', () => {
-        renderForm();
-
-        changeField('Type', 'diagnostic');
 
         expect(getDomainSelect()).not.toBeInTheDocument();
     });

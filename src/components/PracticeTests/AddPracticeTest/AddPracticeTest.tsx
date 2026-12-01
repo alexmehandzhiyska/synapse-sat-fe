@@ -82,7 +82,6 @@ const AddPracticeTest = () => {
                                 {...register('type', { required: true })}
                             >
                                 <option value="standard">Standard</option>
-                                <option value="diagnostic">Diagnostic</option>
                                 <option value="check_in">Check-in</option>
                             </select>
                         </label>
