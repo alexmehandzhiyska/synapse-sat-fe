@@ -30,6 +30,7 @@ export interface TestResult {
     testId: string;
     testTitle: string;
     isCheckIn: boolean;
+    isCustom: boolean;
     completedAt: string;
     totalScaled: number;
     sections: TestResultSectionScore[];

@@ -86,8 +86,8 @@ const Profile = () => {
             });
     }, [navigate, isStudent]);
 
-    // Check-ins cover one section out of 800, so only full tests count towards the stats and charts
-    const fullTestResults = testResults.filter((result) => !result.isCheckIn);
+    // Check-ins cover one section out of 800 and packets are a handful of questions, so only full tests count towards the stats and charts
+    const fullTestResults = testResults.filter((result) => !result.isCheckIn && !result.isCustom);
 
     const bestScore = fullTestResults.length > 0
         ? Math.max(...fullTestResults.map((result) => result.totalScaled))
