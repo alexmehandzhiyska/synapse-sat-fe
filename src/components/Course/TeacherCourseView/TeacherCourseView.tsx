@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { Lesson } from '../../../types/lesson';
 import type { Domain } from '../../../types/practiceTest';
 import ConfirmModal from '../../common/ConfirmModal/ConfirmModal';
@@ -24,7 +24,7 @@ const TeacherCourseView = () => {
     const [lessonPendingDeletion, setLessonPendingDeletion] = useState<Lesson | null>(null);
 
     const loadLessons = () => {
-        lessonsService.getAll()
+        lessonService.getAll()
             .then(setLessons)
             .catch(() => setError('Error loading lessons. Try again later.'))
             .finally(() => setIsLoading(false));
@@ -40,7 +40,7 @@ const TeacherCourseView = () => {
         setDeletingLessonId(lessonToDelete.id);
 
         try {
-            await lessonsService.deleteLesson(lessonToDelete.id);
+            await lessonService.remove(lessonToDelete.id);
             setLessons((prev) => prev.filter((item) => item.id !== lessonToDelete.id));
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong.');

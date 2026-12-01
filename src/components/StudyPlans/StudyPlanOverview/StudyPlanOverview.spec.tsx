@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import practiceTestService from '../../../services/practiceTestService';
 import testAttemptService from '../../../services/testAttemptService';
 import type { DomainProgress, LessonProgressStatus, LessonWithProgress } from '../../../types/lesson';
@@ -11,7 +11,7 @@ import type { TestResult } from '../../../types/testAttempt';
 import type { StudyPlanData } from '../../../types/studyPlan';
 import StudyPlanOverview from './StudyPlanOverview';
 
-vi.mock('../../../services/lessonsService', () => ({
+vi.mock('../../../services/lessonService', () => ({
     default: { getProgress: vi.fn() },
 }));
 
@@ -54,7 +54,7 @@ describe('StudyPlanOverview', () => {
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2027, 0, 10, 12));
-        vi.mocked(lessonsService.getProgress).mockReset().mockResolvedValue([]);
+        vi.mocked(lessonService.getProgress).mockReset().mockResolvedValue([]);
         vi.mocked(practiceTestService.getDiagnostic).mockReset().mockResolvedValue({ id: 'diagnostic-1' } as PracticeTest);
         vi.mocked(testAttemptService.getAllCompleted).mockReset().mockResolvedValue([{ testId: 'diagnostic-1' } as TestResult]);
     });
@@ -110,7 +110,7 @@ describe('StudyPlanOverview', () => {
     it('does not load progress without study plan', async () => {
         await renderOverview(null);
 
-        expect(lessonsService.getProgress).not.toHaveBeenCalled();
+        expect(lessonService.getProgress).not.toHaveBeenCalled();
     });
 
     it('renders study plan with update link', async () => {
@@ -191,7 +191,7 @@ describe('StudyPlanOverview', () => {
     });
 
     it('shows first three incomplete domains up next', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([
+        vi.mocked(lessonService.getProgress).mockResolvedValue([
             createDomainProgress('information_and_ideas', 'complete'),
             createDomainProgress('craft_and_structure', 'current'),
             createDomainProgress('expression_of_ideas', 'locked'),
@@ -210,7 +210,7 @@ describe('StudyPlanOverview', () => {
     });
 
     it('shows lesson count per domain', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([
+        vi.mocked(lessonService.getProgress).mockResolvedValue([
             createDomainProgress('algebra', 'current', 1),
             createDomainProgress('advanced_math', 'locked', 3),
         ]);
@@ -222,7 +222,7 @@ describe('StudyPlanOverview', () => {
     });
 
     it('hides up next when all domains are complete', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([createDomainProgress('algebra', 'complete')]);
+        vi.mocked(lessonService.getProgress).mockResolvedValue([createDomainProgress('algebra', 'complete')]);
 
         await renderOverview();
 

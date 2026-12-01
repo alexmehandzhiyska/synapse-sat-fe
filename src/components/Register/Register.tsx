@@ -14,7 +14,7 @@ const Register = () => {
 
     const password = watch('password');
 
-    const onSubmit = async (data: RegisterData) => {
+    const handleFormSubmit = async (data: RegisterData) => {
         setSubmitError('');
 
         try {
@@ -54,7 +54,7 @@ const Register = () => {
                         </h2>
                     </div>
 
-                    <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+                    <form className="space-y-4" onSubmit={handleSubmit(handleFormSubmit)}>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block pt-1">
                                 <span className="mb-2 block text-xs font-extrabold text-[#1b1b1f]">

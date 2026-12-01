@@ -12,7 +12,7 @@ const Login = () => {
         formState: { errors, isSubmitting },
     } = useForm<LoginData>();
 
-    const onSubmit = async (data: LoginData) => {
+    const handleFormSubmit = async (data: LoginData) => {
         setSubmitError('');
 
         try {
@@ -52,7 +52,7 @@ const Login = () => {
                         </h2>
                     </div>
 
-                    <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+                    <form className="space-y-6" onSubmit={handleSubmit(handleFormSubmit)}>
                         <label className="block pt-1">
                             <span className="mb-3 block text-sm font-extrabold text-[#1b1b1f]">
                                 Email address

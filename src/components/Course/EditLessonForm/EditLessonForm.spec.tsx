@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { Lesson } from '../../../types/lesson';
 import EditLessonForm from './EditLessonForm';
 
-vi.mock('../../../services/lessonsService', () => ({
-    default: { updateLesson: vi.fn() },
+vi.mock('../../../services/lessonService', () => ({
+    default: { update: vi.fn() },
 }));
 
 const lesson: Lesson = {
@@ -34,7 +34,7 @@ const submit = () => {
 
 describe('EditLessonForm', () => {
     beforeEach(() => {
-        vi.mocked(lessonsService.updateLesson).mockReset().mockResolvedValue(lesson);
+        vi.mocked(lessonService.update).mockReset().mockResolvedValue(lesson);
     });
 
     afterEach(() => {
@@ -56,7 +56,7 @@ describe('EditLessonForm', () => {
         submit();
 
         expect(await screen.findAllByText('Required')).toHaveLength(2);
-        expect(lessonsService.updateLesson).not.toHaveBeenCalled();
+        expect(lessonService.update).not.toHaveBeenCalled();
     });
 
     it('updates lesson with edited values', async () => {
@@ -66,7 +66,7 @@ describe('EditLessonForm', () => {
         submit();
 
         await waitFor(() => {
-            expect(lessonsService.updateLesson).toHaveBeenCalledWith('lesson-1', {
+            expect(lessonService.update).toHaveBeenCalledWith('lesson-1', {
                 title: 'Lesson 2',
                 videoUrl: 'https://www.youtube.com/watch?v=video-1',
             });
@@ -84,7 +84,7 @@ describe('EditLessonForm', () => {
     });
 
     it('shows saving state while submitting', async () => {
-        vi.mocked(lessonsService.updateLesson).mockReturnValue(new Promise(() => {}));
+        vi.mocked(lessonService.update).mockReturnValue(new Promise(() => {}));
         renderForm();
 
         submit();
@@ -93,7 +93,7 @@ describe('EditLessonForm', () => {
     });
 
     it('shows error message when updating fails', async () => {
-        vi.mocked(lessonsService.updateLesson).mockRejectedValue(new Error('Lesson not found'));
+        vi.mocked(lessonService.update).mockRejectedValue(new Error('Lesson not found'));
         const { onSaved } = renderForm();
 
         submit();
@@ -103,7 +103,7 @@ describe('EditLessonForm', () => {
     });
 
     it('shows fallback error for non-error rejection', async () => {
-        vi.mocked(lessonsService.updateLesson).mockRejectedValue('error');
+        vi.mocked(lessonService.update).mockRejectedValue('error');
         renderForm();
 
         submit();
@@ -117,6 +117,6 @@ describe('EditLessonForm', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(onCancel).toHaveBeenCalledTimes(1);
-        expect(lessonsService.updateLesson).not.toHaveBeenCalled();
+        expect(lessonService.update).not.toHaveBeenCalled();
     });
 });

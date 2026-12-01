@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import practiceTestService from '../../../services/practiceTestService';
 import testAttemptService from '../../../services/testAttemptService';
 import type { StudyPlanData } from '../../../types/studyPlan';
@@ -37,7 +37,7 @@ const StudyPlanOverview = ({ studyPlan, bestScore }: StudyPlanOverviewProps) => 
             return;
         }
 
-        lessonsService.getProgress()
+        lessonService.getProgress()
             .then((domains) => {
                 setNextDomains(domains.filter((domain) => domain.status !== 'complete').slice(0, 3));
             });

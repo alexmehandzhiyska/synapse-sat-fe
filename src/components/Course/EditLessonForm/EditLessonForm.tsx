@@ -1,33 +1,30 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import lessonsService from '../../../services/lessonsService';
-import type { CreateLessonData } from '../../../types/lesson';
-import type { Domain } from '../../../types/practiceTest';
+import lessonService from '../../../services/lessonService';
+import type { Lesson, UpdateLessonData } from '../../../types/lesson';
 
-const AddLessonForm = ({ domain, onCreated }: { domain: Domain; onCreated: () => void }) => {
+const EditLessonForm = ({ lesson, onSaved, onCancel }: { lesson: Lesson; onSaved: () => void; onCancel: () => void }) => {
     const [submitError, setSubmitError] = useState('');
     const {
         register,
         handleSubmit,
-        reset,
         formState: { errors, isSubmitting },
-    } = useForm<CreateLessonData>({ defaultValues: { title: '', videoUrl: '' } });
+    } = useForm<UpdateLessonData>({ defaultValues: { title: lesson.title, videoUrl: lesson.videoUrl } });
 
-    const handleFormSubmit = async (data: CreateLessonData) => {
+    const handleFormSubmit = async (data: UpdateLessonData) => {
         setSubmitError('');
 
         try {
-            await lessonsService.createLesson(domain, data);
-            onCreated();
-            reset();
+            await lessonService.update(lesson.id, data);
+            onSaved();
         } catch (error) {
             setSubmitError(error instanceof Error ? error.message : 'Something went wrong.');
         }
     };
 
     return (
-        <form className="mt-3 flex flex-wrap items-start gap-3" onSubmit={handleSubmit(handleFormSubmit)}>
+        <form className="flex flex-wrap items-start gap-3 rounded-xl bg-white p-4" onSubmit={handleSubmit(handleFormSubmit)}>
             <div>
                 <input
                     type="text"
@@ -49,13 +46,20 @@ const AddLessonForm = ({ domain, onCreated }: { domain: Domain; onCreated: () =>
             <button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-10 rounded-xl border-2 border-slate-200 px-4 text-sm font-bold text-[#13385A] transition hover:border-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-10 rounded-xl bg-[#2f61c9] px-4 text-sm font-bold text-white transition hover:bg-[#244fa8] disabled:cursor-not-allowed disabled:opacity-60"
             >
-                {isSubmitting ? 'Adding...' : 'Add lesson'}
+                {isSubmitting ? 'Saving...' : 'Save'}
+            </button>
+            <button
+                type="button"
+                onClick={onCancel}
+                className="h-10 rounded-xl border-2 border-slate-200 px-4 text-sm font-bold text-[#13385A] transition hover:border-blue-200"
+            >
+                Cancel
             </button>
             {submitError && <p className="w-full text-xs font-bold text-red-500">{submitError}</p>}
         </form>
     );
 };
 
-export default AddLessonForm;
+export default EditLessonForm;

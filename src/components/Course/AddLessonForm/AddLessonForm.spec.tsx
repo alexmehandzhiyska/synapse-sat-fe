@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { Lesson } from '../../../types/lesson';
 import AddLessonForm from './AddLessonForm';
 
-vi.mock('../../../services/lessonsService', () => ({
-    default: { createLesson: vi.fn() },
+vi.mock('../../../services/lessonService', () => ({
+    default: { create: vi.fn() },
 }));
 
 const renderForm = () => {
@@ -31,7 +31,7 @@ const submit = () => {
 
 describe('AddLessonForm', () => {
     beforeEach(() => {
-        vi.mocked(lessonsService.createLesson).mockReset().mockResolvedValue({} as Lesson);
+        vi.mocked(lessonService.create).mockReset().mockResolvedValue({} as Lesson);
     });
 
     afterEach(() => {
@@ -44,7 +44,7 @@ describe('AddLessonForm', () => {
         submit();
 
         expect(await screen.findAllByText('Required')).toHaveLength(2);
-        expect(lessonsService.createLesson).not.toHaveBeenCalled();
+        expect(lessonService.create).not.toHaveBeenCalled();
     });
 
     it('creates lesson in domain', async () => {
@@ -54,7 +54,7 @@ describe('AddLessonForm', () => {
         submit();
 
         await waitFor(() => {
-            expect(lessonsService.createLesson).toHaveBeenCalledWith('algebra', {
+            expect(lessonService.create).toHaveBeenCalledWith('algebra', {
                 title: 'Lesson 1',
                 videoUrl: 'https://www.youtube.com/watch?v=video-1',
             });
@@ -76,7 +76,7 @@ describe('AddLessonForm', () => {
     });
 
     it('shows adding state while submitting', async () => {
-        vi.mocked(lessonsService.createLesson).mockReturnValue(new Promise(() => {}));
+        vi.mocked(lessonService.create).mockReturnValue(new Promise(() => {}));
         renderForm();
 
         fillForm();
@@ -86,7 +86,7 @@ describe('AddLessonForm', () => {
     });
 
     it('shows error message when creating fails', async () => {
-        vi.mocked(lessonsService.createLesson).mockRejectedValue(new Error('Lesson already exists'));
+        vi.mocked(lessonService.create).mockRejectedValue(new Error('Lesson already exists'));
         const { onCreated } = renderForm();
 
         fillForm();
@@ -98,7 +98,7 @@ describe('AddLessonForm', () => {
     });
 
     it('shows fallback error for non-error rejection', async () => {
-        vi.mocked(lessonsService.createLesson).mockRejectedValue('error');
+        vi.mocked(lessonService.create).mockRejectedValue('error');
         renderForm();
 
         fillForm();

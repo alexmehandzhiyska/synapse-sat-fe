@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { DomainProgress, LessonProgressStatus } from '../../../types/lesson';
 import { DOMAIN_LABELS } from '../../../constants/labels';
 import LessonEmbed from '../LessonEmbed/LessonEmbed';
@@ -18,7 +18,7 @@ const StudentCourseView = () => {
     const [error, setError] = useState('');
 
     const loadProgress = () => {
-        lessonsService.getProgress()
+        lessonService.getProgress()
             .then(setDomains)
             .catch(() => setError('Error loading your course. Try again later.'))
             .finally(() => setIsLoading(false));
@@ -29,7 +29,7 @@ const StudentCourseView = () => {
     }, []);
 
     const handleMarkComplete = async (lessonId: string) => {
-        await lessonsService.completeLesson(lessonId);
+        await lessonService.completeLesson(lessonId);
         loadProgress();
     };
 

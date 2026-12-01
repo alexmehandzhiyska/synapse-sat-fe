@@ -2,12 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { DomainProgress, LessonWithProgress } from '../../../types/lesson';
 import type { Domain } from '../../../types/practiceTest';
 import StudentCourseView from './StudentCourseView';
 
-vi.mock('../../../services/lessonsService', () => ({
+vi.mock('../../../services/lessonService', () => ({
     default: { getProgress: vi.fn(), completeLesson: vi.fn() },
 }));
 
@@ -64,8 +64,8 @@ const getDomainCard = (label: string) => screen.getByRole('heading', { name: lab
 
 describe('StudentCourseView', () => {
     beforeEach(() => {
-        vi.mocked(lessonsService.getProgress).mockReset().mockResolvedValue([completeDomain, currentDomain, lockedDomain]);
-        vi.mocked(lessonsService.completeLesson).mockReset().mockResolvedValue();
+        vi.mocked(lessonService.getProgress).mockReset().mockResolvedValue([completeDomain, currentDomain, lockedDomain]);
+        vi.mocked(lessonService.completeLesson).mockReset().mockResolvedValue();
     });
 
     afterEach(() => {
@@ -73,7 +73,7 @@ describe('StudentCourseView', () => {
     });
 
     it('shows loading message while loading', () => {
-        vi.mocked(lessonsService.getProgress).mockReturnValue(new Promise(() => {}));
+        vi.mocked(lessonService.getProgress).mockReturnValue(new Promise(() => {}));
 
         renderView();
 
@@ -81,7 +81,7 @@ describe('StudentCourseView', () => {
     });
 
     it('shows error when loading fails', async () => {
-        vi.mocked(lessonsService.getProgress).mockRejectedValue(new Error('Server error'));
+        vi.mocked(lessonService.getProgress).mockRejectedValue(new Error('Server error'));
 
         renderView();
 
@@ -89,7 +89,7 @@ describe('StudentCourseView', () => {
     });
 
     it('shows empty state without domains', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([]);
+        vi.mocked(lessonService.getProgress).mockResolvedValue([]);
 
         renderView();
 
@@ -142,7 +142,7 @@ describe('StudentCourseView', () => {
 
     it('marks lesson complete and reloads progress', async () => {
         await renderLoadedView();
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([
+        vi.mocked(lessonService.getProgress).mockResolvedValue([
             completeDomain,
             { ...currentDomain, lessons: currentDomain.lessons.map((lesson) => ({ ...lesson, isWatched: true })) },
             lockedDomain,
@@ -154,8 +154,8 @@ describe('StudentCourseView', () => {
             expect(screen.queryByRole('button', { name: 'Mark complete' })).not.toBeInTheDocument();
         });
 
-        expect(lessonsService.completeLesson).toHaveBeenCalledWith('lesson-3');
-        expect(lessonsService.getProgress).toHaveBeenCalledTimes(2);
+        expect(lessonService.completeLesson).toHaveBeenCalledWith('lesson-3');
+        expect(lessonService.getProgress).toHaveBeenCalledTimes(2);
     });
 
     it('does not expand video when marking complete', async () => {
@@ -164,14 +164,14 @@ describe('StudentCourseView', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Mark complete' }));
 
         await waitFor(() => {
-            expect(lessonsService.getProgress).toHaveBeenCalledTimes(2);
+            expect(lessonService.getProgress).toHaveBeenCalledTimes(2);
         });
 
         expect(screen.queryByTitle('Lesson 3')).not.toBeInTheDocument();
     });
 
     it('links to incomplete check-in test once all lessons are watched', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([
+        vi.mocked(lessonService.getProgress).mockResolvedValue([
             { ...currentDomain, lessons: currentDomain.lessons.map((lesson) => ({ ...lesson, isWatched: true })) },
         ]);
         await renderLoadedView();
@@ -194,7 +194,7 @@ describe('StudentCourseView', () => {
     });
 
     it('hides check-in when domain has none', async () => {
-        vi.mocked(lessonsService.getProgress).mockResolvedValue([{ ...currentDomain, checkInTestId: null }]);
+        vi.mocked(lessonService.getProgress).mockResolvedValue([{ ...currentDomain, checkInTestId: null }]);
 
         await renderLoadedView();
 

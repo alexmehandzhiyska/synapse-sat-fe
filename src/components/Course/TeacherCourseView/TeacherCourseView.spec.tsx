@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from '../../../services/lessonsService';
+import lessonService from '../../../services/lessonService';
 import type { Lesson } from '../../../types/lesson';
 import type { Domain } from '../../../types/practiceTest';
 import TeacherCourseView from './TeacherCourseView';
 
-vi.mock('../../../services/lessonsService', () => ({
-    default: { getAll: vi.fn(), deleteLesson: vi.fn() },
+vi.mock('../../../services/lessonService', () => ({
+    default: { getAll: vi.fn(), remove: vi.fn() },
 }));
 
 vi.mock('../AddLessonForm/AddLessonForm', () => ({
@@ -61,8 +61,8 @@ const confirmDelete = () => {
 
 describe('TeacherCourseView', () => {
     beforeEach(() => {
-        vi.mocked(lessonsService.getAll).mockReset().mockResolvedValue(lessons);
-        vi.mocked(lessonsService.deleteLesson).mockReset().mockResolvedValue();
+        vi.mocked(lessonService.getAll).mockReset().mockResolvedValue(lessons);
+        vi.mocked(lessonService.remove).mockReset().mockResolvedValue();
     });
 
     afterEach(() => {
@@ -70,7 +70,7 @@ describe('TeacherCourseView', () => {
     });
 
     it('shows loading message while loading', () => {
-        vi.mocked(lessonsService.getAll).mockReturnValue(new Promise(() => {}));
+        vi.mocked(lessonService.getAll).mockReturnValue(new Promise(() => {}));
 
         render(<TeacherCourseView />);
 
@@ -78,7 +78,7 @@ describe('TeacherCourseView', () => {
     });
 
     it('shows error when loading fails', async () => {
-        vi.mocked(lessonsService.getAll).mockRejectedValue(new Error('Server error'));
+        vi.mocked(lessonService.getAll).mockRejectedValue(new Error('Server error'));
 
         render(<TeacherCourseView />);
 
@@ -119,7 +119,7 @@ describe('TeacherCourseView', () => {
 
     it('reloads lessons after creating lesson', async () => {
         await renderLoadedView();
-        vi.mocked(lessonsService.getAll).mockResolvedValue([...lessons, createLesson('lesson-4', 'Lesson 4', 'algebra')]);
+        vi.mocked(lessonService.getAll).mockResolvedValue([...lessons, createLesson('lesson-4', 'Lesson 4', 'algebra')]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Add lesson to algebra' }));
 
@@ -152,13 +152,13 @@ describe('TeacherCourseView', () => {
 
         expect(screen.queryByText('Editing Lesson 1')).not.toBeInTheDocument();
         expect(screen.getByText('Lesson 1 ▸')).toBeInTheDocument();
-        expect(lessonsService.getAll).toHaveBeenCalledTimes(1);
+        expect(lessonService.getAll).toHaveBeenCalledTimes(1);
     });
 
     it('closes edit form and reloads lessons after saving', async () => {
         await renderLoadedView();
         clickLessonButton('Lesson 1', 'Edit');
-        vi.mocked(lessonsService.getAll).mockResolvedValue([{ ...lessons[0], title: 'Lesson 1 edited' }, lessons[1], lessons[2]]);
+        vi.mocked(lessonService.getAll).mockResolvedValue([{ ...lessons[0], title: 'Lesson 1 edited' }, lessons[1], lessons[2]]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Save lesson' }));
 
@@ -172,7 +172,7 @@ describe('TeacherCourseView', () => {
         clickLessonButton('Lesson 1', 'Delete');
 
         expect(within(getModal()).getByText('Delete "Lesson 1"? This can\'t be undone.')).toBeInTheDocument();
-        expect(lessonsService.deleteLesson).not.toHaveBeenCalled();
+        expect(lessonService.remove).not.toHaveBeenCalled();
     });
 
     it('does not expand video when clicking delete', async () => {
@@ -190,7 +190,7 @@ describe('TeacherCourseView', () => {
         fireEvent.click(within(getModal()).getByRole('button', { name: 'Cancel' }));
 
         expect(screen.queryByRole('heading', { name: 'Delete lesson?' })).not.toBeInTheDocument();
-        expect(lessonsService.deleteLesson).not.toHaveBeenCalled();
+        expect(lessonService.remove).not.toHaveBeenCalled();
     });
 
     it('deletes lesson after confirming', async () => {
@@ -203,13 +203,13 @@ describe('TeacherCourseView', () => {
             expect(screen.queryByText('Lesson 1 ▸')).not.toBeInTheDocument();
         });
 
-        expect(lessonsService.deleteLesson).toHaveBeenCalledWith('lesson-1');
+        expect(lessonService.remove).toHaveBeenCalledWith('lesson-1');
         expect(screen.queryByRole('heading', { name: 'Delete lesson?' })).not.toBeInTheDocument();
         expect(screen.getByText('Lesson 2 ▸')).toBeInTheDocument();
     });
 
     it('shows deleting state while deleting', async () => {
-        vi.mocked(lessonsService.deleteLesson).mockReturnValue(new Promise(() => {}));
+        vi.mocked(lessonService.remove).mockReturnValue(new Promise(() => {}));
         await renderLoadedView();
         clickLessonButton('Lesson 1', 'Delete');
 
@@ -220,7 +220,7 @@ describe('TeacherCourseView', () => {
     });
 
     it('shows error message when deleting fails', async () => {
-        vi.mocked(lessonsService.deleteLesson).mockRejectedValue(new Error('Could not delete lesson'));
+        vi.mocked(lessonService.remove).mockRejectedValue(new Error('Could not delete lesson'));
         await renderLoadedView();
         clickLessonButton('Lesson 1', 'Delete');
 
@@ -231,7 +231,7 @@ describe('TeacherCourseView', () => {
     });
 
     it('shows fallback error for non-error rejection', async () => {
-        vi.mocked(lessonsService.deleteLesson).mockRejectedValue('error');
+        vi.mocked(lessonService.remove).mockRejectedValue('error');
         await renderLoadedView();
         clickLessonButton('Lesson 1', 'Delete');
 

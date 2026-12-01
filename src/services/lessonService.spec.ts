@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import lessonsService from './lessonsService';
+import lessonService from './lessonService';
 import { del, get, patch, post } from './requester';
 
 vi.mock('./requester', () => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), del: vi.fn() }));
 
-describe('lessonsService', () => {
+describe('lessonService', () => {
     beforeEach(() => {
         vi.mocked(get).mockReset().mockResolvedValue('get-result');
         vi.mocked(post).mockReset().mockResolvedValue('post-result');
@@ -15,36 +15,36 @@ describe('lessonsService', () => {
 
     describe('getAll', () => {
         it('fetches all lessons with token', async () => {
-            const result = await lessonsService.getAll();
+            const result = await lessonService.getAll();
 
             expect(get).toHaveBeenCalledWith('/lessons', { auth: true });
             expect(result).toBe('get-result');
         });
     });
 
-    describe('createLesson', () => {
+    describe('create', () => {
         it('adds lesson to given domain', async () => {
             const data = { title: 'Lesson 1', videoUrl: 'https://www.youtube.com/watch?v=video-1' };
-            const result = await lessonsService.createLesson('algebra', data);
+            const result = await lessonService.create('algebra', data);
 
             expect(post).toHaveBeenCalledWith('/lessons/domains/algebra', { body: data });
             expect(result).toBe('post-result');
         });
     });
 
-    describe('updateLesson', () => {
+    describe('update', () => {
         it('updates lesson', async () => {
             const data = { title: 'Lesson 1', videoUrl: 'https://www.youtube.com/watch?v=video-1' };
-            const result = await lessonsService.updateLesson('lesson-1', data);
+            const result = await lessonService.update('lesson-1', data);
 
             expect(patch).toHaveBeenCalledWith('/lessons/lesson-1', { body: data });
             expect(result).toBe('patch-result');
         });
     });
 
-    describe('deleteLesson', () => {
+    describe('remove', () => {
         it('deletes lesson', async () => {
-            await lessonsService.deleteLesson('lesson-1');
+            await lessonService.remove('lesson-1');
 
             expect(del).toHaveBeenCalledWith('/lessons/lesson-1');
         });
@@ -52,7 +52,7 @@ describe('lessonsService', () => {
 
     describe('getProgress', () => {
         it('fetches lesson progress with token', async () => {
-            const result = await lessonsService.getProgress();
+            const result = await lessonService.getProgress();
 
             expect(get).toHaveBeenCalledWith('/lessons/progress', { auth: true });
             expect(result).toBe('get-result');
@@ -61,7 +61,7 @@ describe('lessonsService', () => {
 
     describe('completeLesson', () => {
         it('marks lesson as watched', async () => {
-            await lessonsService.completeLesson('lesson-1');
+            await lessonService.completeLesson('lesson-1');
 
             expect(post).toHaveBeenCalledWith('/lessons/lesson-1/complete');
         });

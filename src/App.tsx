@@ -22,7 +22,7 @@ import NonAdminGuard from './components/common/guards/NonAdminGuard/NonAdminGuar
 import AdminUsers from './components/Admin/AdminUsers/AdminUsers';
 import Notebook from './components/Notebook/Notebook';
 import CustomPacketBuilder from './components/PracticeTests/CustomPacketBuilder/CustomPacketBuilder';
-import Course from './components/Lessons/Course';
+import Course from './components/Course/Course';
 import Flashcards from './components/Flashcards/Flashcards';
 
 function App() {

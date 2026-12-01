@@ -5,13 +5,13 @@ import { del, get, patch, post } from './requester';
 const getAll = (): Promise<Lesson[]> =>
     get<Lesson[]>('/lessons', { auth: true });
 
-const createLesson = (domain: Domain, data: CreateLessonData): Promise<Lesson> =>
+const create = (domain: Domain, data: CreateLessonData): Promise<Lesson> =>
     post<Lesson>(`/lessons/domains/${domain}`, { body: data });
 
-const updateLesson = (lessonId: string, data: UpdateLessonData): Promise<Lesson> =>
+const update = (lessonId: string, data: UpdateLessonData): Promise<Lesson> =>
     patch<Lesson>(`/lessons/${lessonId}`, { body: data });
 
-const deleteLesson = (lessonId: string): Promise<void> =>
+const remove = (lessonId: string): Promise<void> =>
     del<void>(`/lessons/${lessonId}`);
 
 const getProgress = (): Promise<DomainProgress[]> =>
@@ -20,6 +20,6 @@ const getProgress = (): Promise<DomainProgress[]> =>
 const completeLesson = (lessonId: string): Promise<void> =>
     post<void>(`/lessons/${lessonId}/complete`);
 
-const lessonsService = { getAll, createLesson, updateLesson, deleteLesson, getProgress, completeLesson };
+const lessonService = { getAll, create, update, remove, getProgress, completeLesson };
 
-export default lessonsService;
+export default lessonService;
