@@ -14,10 +14,6 @@ type SortField = 'module' | 'correctness' | 'difficulty' | 'domain';
 type SortDirection = 'asc' | 'desc';
 
 const getChoiceLabel = (question: QuestionResult, choiceId: string | null): string | null => {
-    if (!choiceId) {
-        return null;
-    }
-
     return question.answerChoices.find((choice) => choice.id === choiceId)?.label ?? null;
 };
 

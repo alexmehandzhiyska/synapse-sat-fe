@@ -26,10 +26,10 @@ const module: ModuleScore = {
     questions: [question],
 };
 
-const renderCard = () => {
+const renderCard = (cardModule = module) => {
     const onSelectQuestion = vi.fn();
 
-    render(<ModuleCard module={module} onSelectQuestion={onSelectQuestion} />);
+    render(<ModuleCard module={cardModule} onSelectQuestion={onSelectQuestion} />);
 
     return { onSelectQuestion };
 };
@@ -43,6 +43,12 @@ describe('ModuleCard', () => {
         renderCard();
 
         expect(screen.getByRole('heading', { name: 'Module 2' })).toBeInTheDocument();
+    });
+
+    it('renders module variant', () => {
+        renderCard({ ...module, variant: 'hard' });
+
+        expect(screen.getByRole('heading', { name: 'Module 2 · Hard' })).toBeInTheDocument();
     });
 
     it('renders correct out of total', () => {

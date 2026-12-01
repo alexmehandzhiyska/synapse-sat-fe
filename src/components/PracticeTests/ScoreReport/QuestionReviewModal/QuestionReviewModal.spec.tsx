@@ -3,10 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import notebookService from '../../../../services/notebookService';
 import type { QuestionResult } from '../../../../types/score';
+import getSelectedWord from '../../../../utils/getSelectedWord';
 import QuestionReviewModal from './QuestionReviewModal';
 
 vi.mock('../../../../services/notebookService', () => ({
     default: { create: vi.fn() },
+}));
+
+vi.mock('../../../../utils/getSelectedWord', () => ({
+    default: vi.fn(),
+}));
+
+vi.mock('../../../Flashcards/AddFlashcardModal/AddFlashcardModal', () => ({
+    default: ({ word, context, questionId, onClose }: { word: string; context: string; questionId: string; onClose: () => void }) => (
+        <div>
+            <p>Flashcard {word} from {context} on {questionId}</p>
+            <button onClick={onClose}>Close flashcard</button>
+        </div>
+    ),
 }));
 
 const incorrectQuestion: QuestionResult = {
@@ -196,5 +210,34 @@ describe('QuestionReviewModal', () => {
         save();
 
         expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
+    });
+
+    it('opens flashcard modal on double-clicked word', () => {
+        vi.mocked(getSelectedWord).mockReturnValue({ word: 'Word', context: 'Context' });
+        renderModal();
+
+        fireEvent.doubleClick(screen.getByText('Passage'));
+
+        expect(screen.getByText('Flashcard Word from Context on question-1')).toBeInTheDocument();
+    });
+
+    it('ignores double click without word', () => {
+        vi.mocked(getSelectedWord).mockReturnValue(null);
+        renderModal();
+
+        fireEvent.doubleClick(screen.getByText('Passage'));
+
+        expect(screen.queryByRole('button', { name: 'Close flashcard' })).not.toBeInTheDocument();
+    });
+
+    it('closes flashcard modal', () => {
+        vi.mocked(getSelectedWord).mockReturnValue({ word: 'Word', context: 'Context' });
+        const { onClose } = renderModal();
+
+        fireEvent.doubleClick(screen.getByText('Passage'));
+        fireEvent.click(screen.getByRole('button', { name: 'Close flashcard' }));
+
+        expect(screen.queryByText('Flashcard Word from Context on question-1')).not.toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
     });
 });

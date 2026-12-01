@@ -118,6 +118,16 @@ describe('QuestionDetailsTable', () => {
         expect(getDifficulties()).toEqual(['medium', 'hard', 'easy']);
     });
 
+    it('sorts by module ascending again on third click', () => {
+        renderTable();
+
+        sortBy('Module');
+        sortBy('Module');
+        sortBy('Module');
+
+        expect(getDifficulties()).toEqual(['hard', 'easy', 'medium']);
+    });
+
     it('sorts by result', () => {
         renderTable();
 
