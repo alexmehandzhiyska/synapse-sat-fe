@@ -26,7 +26,7 @@ const Register = () => {
     };
 
     return (
-        <section className="min-h-[calc(100vh-97px)] w-full bg-white px-8 py-6 sm:px-10 lg:px-16 lg:py-7 xl:px-20">
+        <section className="min-h-[calc(100vh-97px)] w-full bg-white px-8 py-6 sm:px-10 lg:px-16 lg:py-3 xl:px-20">
             <div className="mx-auto grid max-w-6xl items-center gap-9 lg:grid-cols-[1fr_0.9fr] xl:gap-12">
                 <div>
                     <div className="mb-4 inline-flex items-center rounded-4xl bg-blue-100 px-4 py-2">
@@ -44,8 +44,8 @@ const Register = () => {
                     </p>
                 </div>
 
-                <div className="w-full max-w-140 justify-self-center rounded-3xl border border-gray-100 bg-white p-7 shadow-[0_24px_70px_rgba(19,56,90,0.12)] md:p-8 lg:justify-self-end">
-                    <div className="mb-5">
+                <div className="w-full max-w-140 justify-self-center rounded-3xl border border-gray-100 bg-white p-6 shadow-[0_24px_70px_rgba(19,56,90,0.12)] md:p-7 lg:justify-self-end">
+                    <div className="mb-4">
                         <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.35em] text-[#2f61c9]">
                             Register
                         </p>
@@ -54,7 +54,7 @@ const Register = () => {
                         </h2>
                     </div>
 
-                    <form className="space-y-4" onSubmit={handleSubmit(handleFormSubmit)}>
+                    <form className="space-y-3" onSubmit={handleSubmit(handleFormSubmit)}>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <label className="block pt-1">
                                 <span className="mb-2 block text-xs font-extrabold text-[#1b1b1f]">
@@ -62,7 +62,7 @@ const Register = () => {
                                 </span>
                                 <input
                                     type="text"
-                                    className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-semibold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-semibold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                     placeholder="Pencho"
                                     {...register('firstName', {
                                         required: 'First name is required',
@@ -85,7 +85,7 @@ const Register = () => {
                                 </span>
                                 <input
                                     type="text"
-                                    className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                     placeholder="Minchov"
                                     {...register('lastName', {
                                         required: 'Last name is required',
@@ -109,7 +109,7 @@ const Register = () => {
                             </span>
                             <input
                                 type="email"
-                                className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                 placeholder="pen4o@gmail.com"
                                 {...register('email', {
                                     required: 'Email address is required',
@@ -140,7 +140,7 @@ const Register = () => {
                             </span>
                             <input
                                 type="password"
-                                className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                 placeholder="Create a password"
                                 {...register('password', {
                                     required: 'Password is required',
@@ -171,7 +171,7 @@ const Register = () => {
                             </span>
                             <input
                                 type="password"
-                                className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                 placeholder="Confirm your password"
                                 {...register('confirmPassword', {
                                     required: 'Confirm your password',
@@ -192,7 +192,7 @@ const Register = () => {
                                 </span>
                                 <input
                                     type="text"
-                                    className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                     placeholder="Bulgaria"
                                     {...register('country')}
                                 />
@@ -204,7 +204,7 @@ const Register = () => {
                                 </span>
                                 <input
                                     type="text"
-                                    className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                    className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                     placeholder="Sofia"
                                     {...register('city')}
                                 />
@@ -217,7 +217,7 @@ const Register = () => {
                             </span>
                             <input
                                 type="text"
-                                className="h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                className="h-11 w-full rounded-2xl border border-gray-200 bg-gray-50 px-5 text-sm font-bold text-[#1b1b1f] outline-none transition focus:border-[#2f61c9] focus:bg-white focus:ring-4 focus:ring-blue-100"
                                 placeholder="Your school"
                                 {...register('school')}
                             />
