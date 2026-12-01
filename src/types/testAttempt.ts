@@ -37,3 +37,10 @@ export interface TestResult {
     totalScaled: number;
     sections: TestResultSectionScore[];
 }
+
+export interface UnfinishedPacket {
+    id: string;
+    testId: string;
+    testTitle: string;
+    startedAt: string;
+}

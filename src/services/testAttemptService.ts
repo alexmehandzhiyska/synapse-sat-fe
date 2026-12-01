@@ -1,9 +1,12 @@
 import type { ScoreDistribution, ScoreReport } from '../types/score';
-import type { TestAttempt, TestResult } from '../types/testAttempt';
+import type { TestAttempt, TestResult, UnfinishedPacket } from '../types/testAttempt';
 import { get, post, put } from './requester';
 
 const getAllCompleted = (): Promise<TestResult[]> =>
     get<TestResult[]>('/test-attempts', { auth: true });
+
+const getUnfinishedPackets = (): Promise<UnfinishedPacket[]> =>
+    get<UnfinishedPacket[]>('/test-attempts/unfinished-packets', { auth: true });
 
 const startOrResume = (testId: string): Promise<TestAttempt> =>
     post<TestAttempt>('/test-attempts', { body: { testId } });
@@ -34,6 +37,6 @@ const getScore = (attemptId: string): Promise<ScoreReport> =>
 const getScoreDistribution = (attemptId: string): Promise<ScoreDistribution> =>
     get<ScoreDistribution>(`/test-attempts/${attemptId}/score-distribution`, { auth: true });
 
-const testAttemptService = { getAllCompleted, startOrResume, upsertAnswer, updateTimeRemaining, advanceModule, submit, getScore, getScoreDistribution };
+const testAttemptService = { getAllCompleted, getUnfinishedPackets, startOrResume, upsertAnswer, updateTimeRemaining, advanceModule, submit, getScore, getScoreDistribution };
 
 export default testAttemptService;

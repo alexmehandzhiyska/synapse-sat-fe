@@ -6,8 +6,10 @@ import { faPen } from '@fortawesome/free-solid-svg-icons';
 import authService from '../../../services/authService';
 import practiceTestService from '../../../services/practiceTestService';
 import type { PracticeTest } from '../../../types/practiceTest';
+
 import ConfirmModal from '../../common/ConfirmModal/ConfirmModal';
 import TestTitleEditForm from '../TestTitleEditForm/TestTitleEditForm';
+import UnfinishedPackets from '../UnfinishedPackets/UnfinishedPackets';
 
 const PracticeTestsList = () => {
     const isTeacher = authService.getCurrentUser()?.role === 'teacher';
@@ -205,6 +207,8 @@ const PracticeTestsList = () => {
                             })}
                         </div>
                     )}
+
+                    {isStudent && <UnfinishedPackets />}
                 </div>
             </section>
 
