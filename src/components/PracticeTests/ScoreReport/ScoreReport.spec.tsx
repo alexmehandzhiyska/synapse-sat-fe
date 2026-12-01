@@ -27,6 +27,15 @@ vi.mock('./SectionBreakdown/SectionBreakdown', () => ({
     ),
 }));
 
+vi.mock('./QuestionDetailsTable/QuestionDetailsTable', () => ({
+    default: ({ sections, onSelectQuestion }: { sections: SectionScore[]; onSelectQuestion: (question: QuestionResult) => void }) => (
+        <div>
+            <p>Question table for {sections.map((section) => section.name).join(', ')}</p>
+            <button onClick={() => onSelectQuestion({ id: 'question-table' } as QuestionResult)}>Select from table</button>
+        </div>
+    ),
+}));
+
 vi.mock('./QuestionReviewModal/QuestionReviewModal', () => ({
     default: ({ question, onClose }: { question: QuestionResult; onClose: () => void }) => (
         <div>
@@ -161,6 +170,17 @@ describe('ScoreReport', () => {
         expect(screen.getByRole('link', { name: 'Back to practice tests' })).toHaveAttribute('href', '/practice-tests');
     });
 
+    it('shows one question table for all sections', async () => {
+        await renderLoadedReport();
+
+        expect(screen.getByRole('heading', { name: 'Question breakdown' })).toBeInTheDocument();
+        expect(screen.getByText('Question table for reading_writing, math')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Select from table' }));
+
+        expect(screen.getByText('Reviewing question-table')).toBeInTheDocument();
+    });
+
     it('opens and closes question review', async () => {
         await renderLoadedReport();
 
@@ -180,6 +200,7 @@ describe('ScoreReport', () => {
         expect(screen.getByText('Your estimated score')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Begin your prep plan\u00a0→' })).toHaveAttribute('href', '/study-plan-setup');
         expect(screen.queryByText('Breakdown math')).not.toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Question breakdown' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Back to practice tests' })).not.toBeInTheDocument();
     });
 

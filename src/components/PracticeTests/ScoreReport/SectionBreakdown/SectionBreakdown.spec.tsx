@@ -8,10 +8,6 @@ vi.mock('../SectionSkillsRadar/SectionSkillsRadar', () => ({
     default: ({ color }: { color: string }) => <div data-testid="skills-radar" data-color={color} />,
 }));
 
-vi.mock('../QuestionDetailsTable/QuestionDetailsTable', () => ({
-    default: ({ section }: { section: SectionScore }) => <div data-testid="details-table">{section.name}</div>,
-}));
-
 const question: QuestionResult = {
     id: 'question-1',
     position: 1,
@@ -83,12 +79,6 @@ describe('SectionBreakdown', () => {
         renderBreakdown();
 
         expect(screen.getByTestId('skills-radar')).toHaveAttribute('data-color', '#eb6834');
-    });
-
-    it('renders question details table for section', () => {
-        renderBreakdown();
-
-        expect(screen.getByTestId('details-table')).toHaveTextContent('math');
     });
 
     it('passes question selection to onSelectQuestion', () => {

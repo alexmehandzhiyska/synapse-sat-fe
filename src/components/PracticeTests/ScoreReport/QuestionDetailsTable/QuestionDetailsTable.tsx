@@ -1,16 +1,16 @@
 import { useState } from 'react';
 
-import type { Difficulty } from '../../../../types/practiceTest';
+import type { Difficulty, SectionName } from '../../../../types/practiceTest';
 import type { ModuleScore, QuestionResult, SectionScore } from '../../../../types/score';
-import { DOMAIN_LABELS } from '../../../../constants/labels';
+import { DOMAIN_LABELS, SECTION_LABELS } from '../../../../constants/labels';
 
 interface QuestionDetailsTableProps {
-    section: SectionScore;
+    sections: SectionScore[];
     onSelectQuestion: (question: QuestionResult) => void;
 }
 
-type Row = { module: ModuleScore; question: QuestionResult };
-type SortField = 'module' | 'correctness' | 'difficulty' | 'domain';
+type Row = { sectionName: SectionName; module: ModuleScore; question: QuestionResult };
+type SortField = 'section' | 'module' | 'correctness' | 'difficulty' | 'domain';
 type SortDirection = 'asc' | 'desc';
 
 const getChoiceLabel = (question: QuestionResult, choiceId: string | null): string | null => {
@@ -45,6 +45,11 @@ const STATUS_ORDER: Record<QuestionResult['status'], number> = {
     omitted: 2,
 };
 
+const SECTION_ORDER: Record<SectionName, number> = {
+    reading_writing: 0,
+    math: 1,
+};
+
 const DIFFICULTY_ORDER: Record<Difficulty, number> = {
     easy: 0,
     medium: 1,
@@ -53,6 +58,8 @@ const DIFFICULTY_ORDER: Record<Difficulty, number> = {
 
 const compareRows = (a: Row, b: Row, field: SortField): number => {
     switch (field) {
+        case 'section':
+            return SECTION_ORDER[a.sectionName] - SECTION_ORDER[b.sectionName];
         case 'module':
             return a.module.position - b.module.position;
         case 'correctness':
@@ -95,15 +102,17 @@ const SortableHeader = ({ field, label, sortField, sortDirection, onSort }: Sort
     );
 };
 
-const QuestionDetailsTable = ({ section, onSelectQuestion }: QuestionDetailsTableProps) => {
+const QuestionDetailsTable = ({ sections, onSelectQuestion }: QuestionDetailsTableProps) => {
     const [sortField, setSortField] = useState<SortField | null>(null);
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
     const rows: Row[] = [];
 
-    for (const module of section.modules) {
-        for (const question of module.questions) {
-            rows.push({ module, question });
+    for (const section of sections) {
+        for (const module of section.modules) {
+            for (const question of module.questions) {
+                rows.push({ sectionName: section.name, module, question });
+            }
         }
     }
 
@@ -126,9 +135,12 @@ const QuestionDetailsTable = ({ section, onSelectQuestion }: QuestionDetailsTabl
 
     return (
         <div className="mt-6 max-h-105 overflow-auto rounded-2xl border border-slate-200 bg-white">
-            <table className="w-full min-w-160 text-left text-sm">
+            <table className="w-full min-w-180 text-left text-sm">
                 <thead>
                     <tr className="text-center text-xs font-extrabold uppercase tracking-wide text-[#5A6B7B]">
+                        <th className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-3">
+                            <SortableHeader field="section" label="Section" sortField={sortField} sortDirection={sortDirection} onSort={handleSort} />
+                        </th>
                         <th className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-3">
                             <SortableHeader field="module" label="Module" sortField={sortField} sortDirection={sortDirection} onSort={handleSort} />
                         </th>
@@ -147,12 +159,13 @@ const QuestionDetailsTable = ({ section, onSelectQuestion }: QuestionDetailsTabl
                     </tr>
                 </thead>
                 <tbody>
-                    {sortedRows.map(({ module, question }) => (
+                    {sortedRows.map(({ sectionName, module, question }) => (
                         <tr
                             key={question.id}
                             onClick={() => onSelectQuestion(question)}
                             className="cursor-pointer border-b border-slate-100 transition last:border-0 hover:bg-[#f4f7fb]"
                         >
+                            <td className="px-4 py-3 text-center font-semibold text-[#13385A]">{SECTION_LABELS[sectionName]}</td>
                             <td className="px-4 py-3 text-center font-semibold text-[#13385A]">{module.position}</td>
                             <td className="px-4 py-3 text-center font-semibold text-[#13385A]">{question.position}</td>
                             <td className="px-4 py-3 text-center">

@@ -5,6 +5,7 @@ import testAttemptService from '../../../services/testAttemptService';
 import type { QuestionResult, ScoreDistribution, ScoreReport as ScoreReportData } from '../../../types/score';
 import DomainAccuracyChart from './DomainAccuracyChart/DomainAccuracyChart';
 import PercentileChart from './PercentileChart/PercentileChart';
+import QuestionDetailsTable from './QuestionDetailsTable/QuestionDetailsTable';
 import QuestionReviewModal from './QuestionReviewModal/QuestionReviewModal';
 import SectionBreakdown from './SectionBreakdown/SectionBreakdown';
 import { SECTION_LABELS } from '../../../constants/labels';
@@ -157,9 +158,20 @@ const ScoreReport = () => {
                     <DomainAccuracyChart sections={report.sections} />
                 </div>
 
-                {!report.isDiagnostic && report.sections.map((section) => (
-                    <SectionBreakdown key={section.name} section={section} onSelectQuestion={setSelectedQuestion} />
-                ))}
+                {!report.isDiagnostic && (
+                    <>
+                        {report.sections.map((section) => (
+                            <SectionBreakdown key={section.name} section={section} onSelectQuestion={setSelectedQuestion} />
+                        ))}
+
+                        <div className="rounded-2xl border border-slate-200 bg-white/60 p-5 sm:p-6">
+                            <h3 className="font-['Space_Grotesk'] text-lg font-extrabold text-[#13385A]">
+                                Question breakdown
+                            </h3>
+                            <QuestionDetailsTable sections={report.sections} onSelectQuestion={setSelectedQuestion} />
+                        </div>
+                    </>
+                )}
 
                 {report.isDiagnostic ? (
                     <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">

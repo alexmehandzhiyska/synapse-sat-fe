@@ -41,8 +41,8 @@ const omittedQuestion: QuestionResult = {
     selectedChoiceId: null,
 };
 
-const createSection = (firstModuleQuestions: QuestionResult[], secondModuleQuestions: QuestionResult[]): SectionScore => ({
-    name: 'math',
+const createSection = (firstModuleQuestions: QuestionResult[], secondModuleQuestions: QuestionResult[], name: SectionScore['name'] = 'math'): SectionScore => ({
+    name,
     raw: 0,
     total: 0,
     scaled: 0,
@@ -53,17 +53,25 @@ const createSection = (firstModuleQuestions: QuestionResult[], secondModuleQuest
     domains: [],
 });
 
-const renderTable = (section = createSection([correctQuestion, incorrectQuestion], [omittedQuestion])) => {
+const readingWritingQuestion: QuestionResult = {
+    ...correctQuestion,
+    id: 'question-4',
+    domain: 'craft_and_structure',
+    difficulty: 'easy',
+};
+
+const renderTable = (sections = [createSection([correctQuestion, incorrectQuestion], [omittedQuestion])]) => {
     const onSelectQuestion = vi.fn();
 
-    render(<QuestionDetailsTable section={section} onSelectQuestion={onSelectQuestion} />);
+    render(<QuestionDetailsTable sections={sections} onSelectQuestion={onSelectQuestion} />);
 
     return { onSelectQuestion };
 };
 
 const getRows = () => screen.getAllByRole('row').slice(1) as HTMLTableRowElement[];
 const getCells = (rowIndex: number) => Array.from(getRows()[rowIndex].cells).map((cell) => cell.textContent);
-const getDifficulties = () => getRows().map((row) => row.cells[5].textContent);
+const getDifficulties = () => getRows().map((row) => row.cells[6].textContent);
+const getSections = () => getRows().map((row) => row.cells[0].textContent);
 const sortBy = (header: string) => {
     fireEvent.click(screen.getByRole('button', { name: header }));
 };
@@ -82,25 +90,48 @@ describe('QuestionDetailsTable', () => {
     it('renders correct question details', () => {
         renderTable();
 
-        expect(getCells(0)).toEqual(['1', '1', 'Correct', 'B', 'B', 'hard', 'Geometry and Trigonometry']);
+        expect(getCells(0)).toEqual(['Math', '1', '1', 'Correct', 'B', 'B', 'hard', 'Geometry and Trigonometry']);
     });
 
     it('renders incorrect question details', () => {
         renderTable();
 
-        expect(getCells(1)).toEqual(['1', '2', 'Incorrect', 'B', 'A', 'easy', 'Algebra']);
+        expect(getCells(1)).toEqual(['Math', '1', '2', 'Incorrect', 'B', 'A', 'easy', 'Algebra']);
     });
 
     it('renders omitted question details', () => {
         renderTable();
 
-        expect(getCells(2)).toEqual(['2', '1', 'Omit', 'B', 'Omitted', 'medium', 'Advanced Math']);
+        expect(getCells(2)).toEqual(['Math', '2', '1', 'Omit', 'B', 'Omitted', 'medium', 'Advanced Math']);
     });
 
     it('renders dashes when answer labels are missing', () => {
-        renderTable(createSection([{ ...incorrectQuestion, answerChoices: [] }], []));
+        renderTable([createSection([{ ...incorrectQuestion, answerChoices: [] }], [])]);
 
-        expect(getCells(0).slice(3, 5)).toEqual(['—', '—']);
+        expect(getCells(0).slice(4, 6)).toEqual(['—', '—']);
+    });
+
+    it('lists questions from every section', () => {
+        renderTable([createSection([readingWritingQuestion], [], 'reading_writing'), createSection([correctQuestion], [])]);
+
+        expect(getSections()).toEqual(['Reading and Writing', 'Math']);
+    });
+
+    it('sorts by section', () => {
+        renderTable([createSection([correctQuestion], []), createSection([readingWritingQuestion], [], 'reading_writing')]);
+
+        sortBy('Section');
+
+        expect(getSections()).toEqual(['Reading and Writing', 'Math']);
+    });
+
+    it('sorts by section descending on second click', () => {
+        renderTable([createSection([readingWritingQuestion], [], 'reading_writing'), createSection([correctQuestion], [])]);
+
+        sortBy('Section');
+        sortBy('Section');
+
+        expect(getSections()).toEqual(['Math', 'Reading and Writing']);
     });
 
     it('keeps module order before sorting', () => {

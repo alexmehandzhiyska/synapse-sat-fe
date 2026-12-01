@@ -1,7 +1,6 @@
 import type { QuestionResult, SectionScore } from '../../../../types/score';
 import DomainCard from '../DomainCard/DomainCard';
 import ModuleCard from '../ModuleCard/ModuleCard';
-import QuestionDetailsTable from '../QuestionDetailsTable/QuestionDetailsTable';
 import SectionSkillsRadar from '../SectionSkillsRadar/SectionSkillsRadar';
 import { SECTION_COLORS, SECTION_LABELS } from '../../../../constants/labels';
 
@@ -45,11 +44,6 @@ const SectionBreakdown = ({ section, onSelectQuestion }: SectionBreakdownProps) 
                     ))}
                 </div>
             </div>
-
-            <h4 className="mt-6 mb-2 text-xs font-bold uppercase tracking-wide text-[#5A6B7B]">
-                Question breakdown
-            </h4>
-            <QuestionDetailsTable section={section} onSelectQuestion={onSelectQuestion} />
         </div>
     );
 };
