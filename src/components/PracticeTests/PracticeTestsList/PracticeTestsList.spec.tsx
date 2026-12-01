@@ -16,6 +16,20 @@ vi.mock('../../../services/practiceTestService', () => ({
     default: { getAll: vi.fn(), remove: vi.fn() },
 }));
 
+vi.mock('../UnfinishedPackets/UnfinishedPackets', () => ({
+    default: () => <p>Unfinished packets list</p>,
+}));
+
+vi.mock('../TestTitleEditForm/TestTitleEditForm', () => ({
+    default: ({ testId, title, onSave, onCancel }: { testId: string; title: string; onSave: (test: PracticeTest) => void; onCancel: () => void }) => (
+        <div>
+            <p>Editing {title}</p>
+            <button onClick={() => onSave({ id: testId, title: 'New title' } as PracticeTest)}>Save title</button>
+            <button onClick={onCancel}>Cancel title</button>
+        </div>
+    ),
+}));
+
 const createTest = (id: string, title: string, type: PracticeTestType): PracticeTest => ({
     id,
     title,
@@ -118,6 +132,12 @@ describe('PracticeTestsList', () => {
         expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     });
 
+    it('shows unfinished packets to student', async () => {
+        await renderLoadedList();
+
+        expect(screen.getByText('Unfinished packets list')).toBeInTheDocument();
+    });
+
     it('shows only start test links when logged out', async () => {
         vi.mocked(authService.getCurrentUser).mockReturnValue(null);
 
@@ -143,6 +163,52 @@ describe('PracticeTestsList', () => {
         expect(getTestCard('Test 1').getByRole('link', { name: 'Add questions' })).toHaveAttribute('href', '/practice-tests/test-1/questions/add');
         expect(getTestCard('Test 1').getByRole('link', { name: 'Review questions' })).toHaveAttribute('href', '/practice-tests/test-1/review');
         expect(getTestCard('Test 1').queryByRole('link', { name: 'Start test' })).not.toBeInTheDocument();
+    });
+
+    it('hides unfinished packets and title editing from student', async () => {
+        await renderLoadedList();
+
+        expect(screen.queryByRole('button', { name: 'Edit test title' })).not.toBeInTheDocument();
+
+        cleanup();
+        logInAs('teacher');
+        await renderLoadedList();
+
+        expect(screen.queryByText('Unfinished packets list')).not.toBeInTheDocument();
+    });
+
+    it('opens title form for teacher', async () => {
+        logInAs('teacher');
+        await renderLoadedList();
+
+        fireEvent.click(getTestCard('Test 1').getByRole('button', { name: 'Edit test title' }));
+
+        expect(screen.getByText('Editing Test 1')).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { name: 'Test 1' })).not.toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Test 2' })).toBeInTheDocument();
+    });
+
+    it('shows saved title', async () => {
+        logInAs('teacher');
+        await renderLoadedList();
+
+        fireEvent.click(getTestCard('Test 1').getByRole('button', { name: 'Edit test title' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save title' }));
+
+        expect(screen.getByRole('heading', { name: 'New title' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Test 2' })).toBeInTheDocument();
+        expect(screen.queryByText('Editing Test 1')).not.toBeInTheDocument();
+    });
+
+    it('keeps title on cancel', async () => {
+        logInAs('teacher');
+        await renderLoadedList();
+
+        fireEvent.click(getTestCard('Test 1').getByRole('button', { name: 'Edit test title' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel title' }));
+
+        expect(screen.getByRole('heading', { name: 'Test 1' })).toBeInTheDocument();
+        expect(screen.queryByText('Editing Test 1')).not.toBeInTheDocument();
     });
 
     it('asks teacher to confirm before deleting', async () => {
