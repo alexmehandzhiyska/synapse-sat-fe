@@ -24,18 +24,18 @@ const Header = () => {
                 { label: isStudent ? 'Course' : 'Lessons', href: '/lessons' },
                 { label: 'Practice tests', href: '/practice-tests' },
             ]),
+        ...(isLoggedIn && isStudent
+            ? [
+                { label: 'My Notebook', href: '/notebook' },
+                { label: 'My Flashcards', href: '/flashcards' },
+            ]
+            : []),
         { label: 'About Us', href: '/about-us' },
     ];
 
     const accountItems = isLoggedIn
         ? [
             { label: 'Profile', href: '/profile' },
-            ...(isStudent
-                ? [
-                    { label: 'My Notebook', href: '/notebook' },
-                    { label: 'My Flashcards', href: '/flashcards' },
-                ]
-                : []),
             ...(isAdmin ? [{ label: 'Accounts', href: '/admin/users' }] : []),
         ]
         : [
@@ -51,8 +51,8 @@ const Header = () => {
 
     return (
         <header className="sticky border-b border-[#e7e5e4] bg-[#EBE9E4]/90">
-            <div className="flex items-center justify-between gap-6 bg-white px-6 py-3 sm:px-10">
-                <a href="/" className="flex-none">
+            <div className="flex items-center justify-between gap-6 bg-white px-6 py-3 sm:px-10 xl:grid xl:grid-cols-[1fr_auto_1fr]">
+                <a href="/" className="flex-none justify-self-start">
                     <div className="text-2xl font-bold leading-none text-black">
                         SynapseSAT
                     </div>
@@ -62,7 +62,7 @@ const Header = () => {
                     </div>
                 </a>
 
-                <nav className="hidden flex-1 justify-center xl:flex">
+                <nav className="hidden justify-center xl:flex">
                     {navItems.map((item) => (
                         <a key={item.href} href={item.href} className={`mx-2 ${linkClassName}`}>
                             {item.label}
@@ -70,7 +70,7 @@ const Header = () => {
                     ))}
                 </nav>
 
-                <div className="hidden flex-none items-center gap-3 xl:flex">
+                <div className="hidden flex-none items-center gap-3 justify-self-end xl:flex">
                     {accountItems.map((item) => (
                         <a key={item.href} href={item.href} className={linkClassName}>
                             {item.label}

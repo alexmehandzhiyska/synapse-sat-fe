@@ -66,7 +66,7 @@ describe('Header', () => {
 
         renderHeader();
 
-        expect(getLinkLabels()).toEqual(['SynapseSATSAT Prep Academy', 'Course', 'Practice tests', 'About Us', 'Profile', 'My Notebook', 'My Flashcards']);
+        expect(getLinkLabels()).toEqual(['SynapseSATSAT Prep Academy', 'Course', 'Practice tests', 'My Notebook', 'My Flashcards', 'About Us', 'Profile']);
         expect(screen.getByRole('link', { name: 'Course' })).toHaveAttribute('href', '/lessons');
     });
 
