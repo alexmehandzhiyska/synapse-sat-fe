@@ -41,18 +41,14 @@ const PracticeTestsList = () => {
         setEditingTestId(null);
     };
 
-    const handleDelete = async () => {
-        if (!testPendingDeletion) {
-            return;
-        }
-
+    const handleDelete = async (testToDelete: PracticeTest) => {
         setTestPendingDeletion(null);
         setError('');
-        setDeletingTestId(testPendingDeletion.id);
+        setDeletingTestId(testToDelete.id);
 
         try {
-            await practiceTestService.remove(testPendingDeletion.id);
-            setTests((prev) => prev.filter((item) => item.id !== testPendingDeletion.id));
+            await practiceTestService.remove(testToDelete.id);
+            setTests((prev) => prev.filter((item) => item.id !== testToDelete.id));
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong.');
         } finally {
@@ -220,7 +216,7 @@ const PracticeTestsList = () => {
                     confirmLabel="Delete"
                     confirmVariant="danger"
                     onCancel={() => setTestPendingDeletion(null)}
-                    onConfirm={handleDelete}
+                    onConfirm={() => handleDelete(testPendingDeletion)}
                 />
             )}
         </>
