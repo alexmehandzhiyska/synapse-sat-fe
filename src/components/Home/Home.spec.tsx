@@ -40,13 +40,20 @@ describe('Home', () => {
         cleanup();
     });
 
-    it('shows hero, steps and stats', () => {
+    it('shows hero, steps and features', () => {
         renderHome();
 
         expect(screen.getByRole('heading', { name: 'Prep smarter for the digital SAT' })).toBeInTheDocument();
         expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['Diagnose', 'Recall', 'Space', 'Calibrate']);
-        expect(screen.getByText('+190')).toBeInTheDocument();
-        expect(screen.getByText('median final score')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Built around the real test.' })).toBeInTheDocument();
+        expect(screen.getByText('adaptive modules per section')).toBeInTheDocument();
+    });
+
+    it('links how it works to steps section', () => {
+        renderHome();
+
+        expect(screen.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '#how-it-works');
+        expect(document.getElementById('how-it-works')).toContainElement(screen.getByRole('heading', { name: 'Four steps, grounded in research.' }));
     });
 
     it('sends logged out visitor to login', () => {

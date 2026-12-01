@@ -31,17 +31,17 @@ const Home = () => {
         {
             number: '1',
             title: 'Diagnose',
-            description: "An adaptive baseline test maps exactly what you know and don't.",
+            description: 'A shorter adaptive baseline test shows your starting score and which skills to focus on.',
         },
         {
             number: '2',
             title: 'Recall',
-            description: 'Active retrieval practice - the most proven way to learn.',
+            description: "Practice questions make you pull answers from memory, and the Kolb's notebook helps you reflect on mistakes.",
         },
         {
             number: '3',
             title: 'Space',
-            description: "Weak spots resurface right before you'd forget them.",
+            description: "Words you save as flashcards come back for review right before you'd forget them.",
         },
         {
             number: '4',
@@ -50,22 +50,22 @@ const Home = () => {
         },
     ];
 
-    const stats = [
+    const features = [
         {
-            value: '+190',
-            label: 'avg. point gain',
+            value: '2',
+            label: 'adaptive modules per section',
         },
         {
-            value: '90%',
-            label: 'hit their target',
+            value: '8',
+            label: 'skill domains tracked',
         },
         {
-            value: '2x',
-            label: 'better retention',
+            value: '1600',
+            label: 'point scale, like test day',
         },
         {
-            value: '1480',
-            label: 'median final score',
+            value: '1',
+            label: 'study plan built for you',
         },
     ];
 
@@ -77,7 +77,7 @@ const Home = () => {
                     <p className="text-sm text-blue-900 sm:text-base">Learning skills, not test tricks</p>
                 </div>
                 <h1 className="text-4xl sm:text-5xl lg:text-7xl font-['Space_Grotesk'] font-extrabold text-[#13385A] text-center mb-4 sm:mb-8">Prep smarter for the digital SAT</h1>
-                <p className="text-base sm:text-lg font-medium text-[#5A6B7B] text-center my-6 sm:my-8">High-quality practice questions that mirror the real exam, with clear explanations and full-length tests that simulate test day.</p>
+                <p className="text-base sm:text-lg font-medium text-[#5A6B7B] text-center my-6 sm:my-8">Practice questions that mirror the real exam, adaptive full-length tests that simulate test day, and a study plan built from your results.</p>
 
                 <div className="flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row">
                     <button
@@ -88,7 +88,7 @@ const Home = () => {
                     >
                         {isStartingDiagnostic ? 'Starting...' : 'Take a diagnostic test'}
                     </button>
-                    <button className="btn btn-secondary w-full sm:w-auto">How it works</button>
+                    <a href="#how-it-works" className="btn btn-secondary w-full sm:w-auto">How it works</a>
                 </div>
 
                 {diagnosticError && (
@@ -98,7 +98,7 @@ const Home = () => {
                 )}
             </section>
 
-            <section className="w-full px-6 py-16 sm:py-28">
+            <section id="how-it-works" className="w-full px-6 py-16 sm:py-28">
                 <div className="mx-auto max-w-7xl">
                     <div className="mb-10 text-center sm:mb-16">
                         <p className="mb-6 text-sm font-extrabold uppercase tracking-[0.35em] text-[#2f61c9]">How it works</p>
@@ -122,26 +122,25 @@ const Home = () => {
             <section className="w-full bg-[#191a1e] px-6 py-16 sm:py-24 text-white">
                 <div className="mx-auto max-w-7xl">
                     <div className="mb-12 text-center sm:mb-20">
-                        <p className="mb-6 text-sm font-extrabold uppercase tracking-[0.35em] text-[#91afe5]">The evidence</p>
-                        <h2 className="font-['Space_Grotesk'] text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">Measured, not guessed.</h2>
+                        <p className="mb-6 text-sm font-extrabold uppercase tracking-[0.35em] text-[#91afe5]">Inside SynapseSAT</p>
+                        <h2 className="font-['Space_Grotesk'] text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">Built around the real test.</h2>
                     </div>
 
                     <div className="grid gap-12 text-center sm:grid-cols-2 lg:grid-cols-4">
-                        {stats.map((stat) => (
-                            <div key={stat.label}>
-                                <p className="mb-5 font-['Space_Grotesk'] text-5xl sm:text-6xl font-extrabold leading-none lg:text-7xl">{stat.value}</p>
-                                <p className="text-lg font-bold text-[#a3a3aa]">{stat.label}</p>
+                        {features.map((feature) => (
+                            <div key={feature.label}>
+                                <p className="mb-5 font-['Space_Grotesk'] text-5xl sm:text-6xl font-extrabold leading-none lg:text-7xl">{feature.value}</p>
+                                <p className="text-lg font-bold text-[#a3a3aa]">{feature.label}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-
             <section className="w-full px-6 py-16 sm:py-24 text-center">
                 <div className="mx-auto max-w-4xl">
                     <h2 className="mb-6 sm:mb-8 font-['Space_Grotesk'] text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight text-[#1b1b1f]">See where you stand today.</h2>
-                    <p className="mb-8 text-lg sm:text-xl font-semibold text-[#71717a]">Free full diagnostic practice test.</p>
+                    <p className="mb-8 text-lg sm:text-xl font-semibold text-[#71717a]">Free diagnostic practice test.</p>
                     <button
                         type="button"
                         onClick={handleTakeDiagnostic}
