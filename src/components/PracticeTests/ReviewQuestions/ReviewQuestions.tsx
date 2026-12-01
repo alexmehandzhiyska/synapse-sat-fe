@@ -224,7 +224,7 @@ const ReviewQuestions = () => {
             {isDeleteConfirmOpen && test && (
                 <ConfirmModal
                     title="Delete practice test?"
-                    message={`Delete "${test.title}"? This also removes all of its questions and any student results for it.`}
+                    message={`Delete "${test.title}"? This also removes all of its questions.`}
                     cancelLabel="Cancel"
                     confirmLabel="Delete"
                     confirmVariant="danger"

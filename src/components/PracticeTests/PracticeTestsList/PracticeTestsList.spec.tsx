@@ -217,7 +217,7 @@ describe('PracticeTestsList', () => {
 
         openDeleteConfirm('Test 1');
 
-        expect(getModal().getByText('Delete "Test 1"? This also removes all of its questions and any student results for it.')).toBeInTheDocument();
+        expect(getModal().getByText('Delete "Test 1"? This also removes all of its questions.')).toBeInTheDocument();
         expect(practiceTestService.remove).not.toHaveBeenCalled();
     });
 

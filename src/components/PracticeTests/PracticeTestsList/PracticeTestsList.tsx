@@ -211,7 +211,7 @@ const PracticeTestsList = () => {
             {testPendingDeletion && (
                 <ConfirmModal
                     title="Delete practice test?"
-                    message={`Delete "${testPendingDeletion.title}"? This also removes all of its questions and any student results for it.`}
+                    message={`Delete "${testPendingDeletion.title}"? This also removes all of its questions.`}
                     cancelLabel="Cancel"
                     confirmLabel="Delete"
                     confirmVariant="danger"

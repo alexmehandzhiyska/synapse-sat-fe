@@ -211,7 +211,7 @@ describe('ReviewQuestions', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Delete test' }));
 
-        expect(getModal().getByText('Delete "Test 1"? This also removes all of its questions and any student results for it.')).toBeInTheDocument();
+        expect(getModal().getByText('Delete "Test 1"? This also removes all of its questions.')).toBeInTheDocument();
         expect(practiceTestService.remove).not.toHaveBeenCalled();
     });
 
