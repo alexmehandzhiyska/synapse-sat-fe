@@ -3,13 +3,24 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import lessonsService from '../../../services/lessonsService';
+import practiceTestService from '../../../services/practiceTestService';
+import testAttemptService from '../../../services/testAttemptService';
 import type { DomainProgress, LessonProgressStatus, LessonWithProgress } from '../../../types/lesson';
-import type { Domain } from '../../../types/practiceTest';
+import type { Domain, PracticeTest } from '../../../types/practiceTest';
+import type { TestResult } from '../../../types/testAttempt';
 import type { StudyPlanData } from '../../../types/studyPlan';
 import StudyPlanOverview from './StudyPlanOverview';
 
 vi.mock('../../../services/lessonsService', () => ({
     default: { getProgress: vi.fn() },
+}));
+
+vi.mock('../../../services/practiceTestService', () => ({
+    default: { getDiagnostic: vi.fn() },
+}));
+
+vi.mock('../../../services/testAttemptService', () => ({
+    default: { getAllCompleted: vi.fn() },
 }));
 
 const studyPlan: StudyPlanData = {
@@ -44,6 +55,8 @@ describe('StudyPlanOverview', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(2027, 0, 10, 12));
         vi.mocked(lessonsService.getProgress).mockReset().mockResolvedValue([]);
+        vi.mocked(practiceTestService.getDiagnostic).mockReset().mockResolvedValue({ id: 'diagnostic-1' } as PracticeTest);
+        vi.mocked(testAttemptService.getAllCompleted).mockReset().mockResolvedValue([{ testId: 'diagnostic-1' } as TestResult]);
     });
 
     afterEach(() => {
@@ -56,6 +69,42 @@ describe('StudyPlanOverview', () => {
 
         expect(screen.getByRole('heading', { name: 'Set up your study plan' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/study-plan-setup');
+    });
+
+    it('asks to take diagnostic before setting up plan', async () => {
+        vi.mocked(testAttemptService.getAllCompleted).mockResolvedValue([{ testId: 'test-1' } as TestResult]);
+
+        await renderOverview(null);
+
+        expect(screen.getByText('Your study plan is built from your diagnostic score, so take the diagnostic test first.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Take the diagnostic first' })).toHaveAttribute('href', '/');
+        expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument();
+    });
+
+    it('shows nothing while checking diagnostic', () => {
+        vi.mocked(testAttemptService.getAllCompleted).mockReturnValue(new Promise(() => {}));
+
+        const { container } = render(
+            <MemoryRouter>
+                <StudyPlanOverview studyPlan={null} bestScore={0} />
+            </MemoryRouter>,
+        );
+
+        expect(container).toBeEmptyDOMElement();
+    });
+
+    it('offers setup when diagnostic check fails', async () => {
+        vi.mocked(practiceTestService.getDiagnostic).mockRejectedValue(new Error('Load failed'));
+
+        await renderOverview(null);
+
+        expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument();
+    });
+
+    it('does not check diagnostic with study plan', async () => {
+        await renderOverview();
+
+        expect(practiceTestService.getDiagnostic).not.toHaveBeenCalled();
     });
 
     it('does not load progress without study plan', async () => {

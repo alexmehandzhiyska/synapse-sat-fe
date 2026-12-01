@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import lessonsService from '../../../services/lessonsService';
+import practiceTestService from '../../../services/practiceTestService';
+import testAttemptService from '../../../services/testAttemptService';
 import type { StudyPlanData } from '../../../types/studyPlan';
 import type { DomainProgress } from '../../../types/lesson';
 import { DOMAIN_LABELS } from '../../../constants/labels';
@@ -19,9 +21,19 @@ const daysBetween = (from: Date, to: Date) => {
 
 const StudyPlanOverview = ({ studyPlan, bestScore }: StudyPlanOverviewProps) => {
     const [nextDomains, setNextDomains] = useState<DomainProgress[]>([]);
+    const [hasTakenDiagnostic, setHasTakenDiagnostic] = useState<boolean | null>(null);
 
     useEffect(() => {
         if (!studyPlan) {
+            // The study plan is built from the diagnostic score, so the diagnostic comes first
+            Promise.all([practiceTestService.getDiagnostic(), testAttemptService.getAllCompleted()])
+                .then(([diagnosticTest, testResults]) => {
+                    setHasTakenDiagnostic(testResults.some((result) => result.testId === diagnosticTest.id));
+                })
+                .catch(() => {
+                    setHasTakenDiagnostic(true);
+                });
+
             return;
         }
 
@@ -30,6 +42,29 @@ const StudyPlanOverview = ({ studyPlan, bestScore }: StudyPlanOverviewProps) => 
                 setNextDomains(domains.filter((domain) => domain.status !== 'complete').slice(0, 3));
             });
     }, [studyPlan]);
+
+    if (!studyPlan && hasTakenDiagnostic === null) {
+        return null;
+    }
+
+    if (!studyPlan && !hasTakenDiagnostic) {
+        return (
+            <div className="mb-9 rounded-2xl border border-dashed border-blue-200 bg-blue-50/50 p-8 text-center sm:p-10">
+                <h2 className="mb-2 font-['Space_Grotesk'] text-xl font-extrabold text-[#13385A]">
+                    Set up your study plan
+                </h2>
+                <p className="mx-auto mb-6 max-w-md text-sm font-medium text-[#5A6B7B]">
+                    Your study plan is built from your diagnostic score, so take the diagnostic test first.
+                </p>
+                <Link
+                    to="/"
+                    className="inline-flex h-12 items-center justify-center rounded-2xl bg-[#2f61c9] px-6 text-sm font-extrabold text-white transition-all duration-300 hover:bg-[#244fa8]"
+                >
+                    Take the diagnostic first
+                </Link>
+            </div>
+        );
+    }
 
     if (!studyPlan) {
         return (
