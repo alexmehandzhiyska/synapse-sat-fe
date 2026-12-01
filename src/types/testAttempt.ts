@@ -32,6 +32,8 @@ export interface TestResult {
     isCheckIn: boolean;
     isCustom: boolean;
     completedAt: string;
+    totalRaw: number;
+    totalQuestions: number;
     totalScaled: number;
     sections: TestResultSectionScore[];
 }

@@ -86,7 +86,7 @@ const Profile = () => {
             });
     }, [navigate, isStudent]);
 
-    // Check-ins cover one section out of 800 and packets are a handful of questions, so only full tests count towards the stats and charts
+    // Only full tests count towards the stats and charts
     const fullTestResults = testResults.filter((result) => !result.isCheckIn && !result.isCustom);
 
     const bestScore = fullTestResults.length > 0
@@ -263,27 +263,38 @@ const Profile = () => {
                                             </p>
                                         </div>
 
-                                        <div className="flex items-center gap-8">
-                                            {result.sections.map((section) => (
-                                                <div key={section.name} className="text-center">
-                                                    <p className="text-xs font-bold uppercase tracking-wide text-[#5A6B7B]">
-                                                        {SECTION_LABELS[section.name]}
-                                                    </p>
-                                                    <p className="mt-1 font-['Space_Grotesk'] text-xl font-extrabold text-[#2f61c9]">
-                                                        {section.scaled}
-                                                    </p>
-                                                </div>
-                                            ))}
-
-                                            <div className="border-l border-slate-200 pl-6 text-center">
+                                        {result.isCustom ? (
+                                            <div className="text-center">
                                                 <p className="text-xs font-bold uppercase tracking-wide text-[#5A6B7B]">
-                                                    Total
+                                                    Correct
                                                 </p>
                                                 <p className="mt-1 font-['Space_Grotesk'] text-2xl font-extrabold text-[#13385A]">
-                                                    {result.totalScaled}
+                                                    {result.totalRaw} / {result.totalQuestions}
                                                 </p>
                                             </div>
-                                        </div>
+                                        ) : (
+                                            <div className="flex items-center gap-8">
+                                                {result.sections.map((section) => (
+                                                    <div key={section.name} className="text-center">
+                                                        <p className="text-xs font-bold uppercase tracking-wide text-[#5A6B7B]">
+                                                            {SECTION_LABELS[section.name]}
+                                                        </p>
+                                                        <p className="mt-1 font-['Space_Grotesk'] text-xl font-extrabold text-[#2f61c9]">
+                                                            {section.scaled}
+                                                        </p>
+                                                    </div>
+                                                ))}
+
+                                                <div className="border-l border-slate-200 pl-6 text-center">
+                                                    <p className="text-xs font-bold uppercase tracking-wide text-[#5A6B7B]">
+                                                        Total
+                                                    </p>
+                                                    <p className="mt-1 font-['Space_Grotesk'] text-2xl font-extrabold text-[#13385A]">
+                                                        {result.totalScaled}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </Link>
                             ))}

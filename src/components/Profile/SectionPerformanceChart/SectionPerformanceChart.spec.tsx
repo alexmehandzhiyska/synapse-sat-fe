@@ -54,6 +54,8 @@ vi.mock('recharts', () => ({
 }));
 
 const createResult = (id: string, completedAt: string, sections: TestResultSectionScore[]): TestResult => ({
+ totalRaw: 0,
+ totalQuestions: 0,
     id,
     testId: 'test-1',
     isCheckIn: false,

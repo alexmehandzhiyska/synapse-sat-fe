@@ -83,6 +83,8 @@ const createResult = (id: string, totalScaled: number): TestResult => ({
     isCheckIn: false,
     isCustom: false,
     completedAt: '2027-01-10T12:00:00Z',
+    totalRaw: 0,
+    totalQuestions: 0,
     totalScaled,
     sections: [
         { name: 'reading_writing', scaled: 600 },
