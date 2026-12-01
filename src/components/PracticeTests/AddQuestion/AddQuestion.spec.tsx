@@ -50,11 +50,12 @@ const checkInTest = {
     domain: 'algebra',
 } as FullPracticeTest;
 
-const renderPage = () => {
+const renderPage = (path = '/practice-tests/test-1/questions/add') => {
     render(
-        <MemoryRouter initialEntries={['/practice-tests/test-1/questions/add']}>
+        <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route path="/practice-tests/:testId/questions/add" element={<AddQuestion />} />
+                <Route path="/questions/add" element={<AddQuestion />} />
             </Routes>
         </MemoryRouter>,
     );
@@ -108,6 +109,13 @@ describe('AddQuestion', () => {
         renderPage();
 
         expect(screen.getByRole('heading', { name: 'Add question' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Add question' })).not.toBeInTheDocument();
+    });
+
+    it('keeps loading without test id', () => {
+        renderPage('/questions/add');
+
+        expect(practiceTestService.getOne).not.toHaveBeenCalled();
         expect(screen.queryByRole('button', { name: 'Add question' })).not.toBeInTheDocument();
     });
 

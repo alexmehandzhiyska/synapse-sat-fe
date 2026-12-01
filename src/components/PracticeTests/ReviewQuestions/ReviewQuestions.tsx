@@ -75,29 +75,25 @@ const ReviewQuestions = () => {
     }, [testId]);
 
     const handleQuestionUpdated = (updatedQuestion: Question) => {
-        setTest((prev) => (prev ? replaceQuestionInTest(prev, updatedQuestion) : prev));
+        setTest((prev) => replaceQuestionInTest(prev!, updatedQuestion));
     };
 
     const handleQuestionDeleted = (questionId: string) => {
-        setTest((prev) => (prev ? removeQuestionFromTest(prev, questionId) : prev));
+        setTest((prev) => removeQuestionFromTest(prev!, questionId));
     };
 
     const handleTitleUpdated = (updatedTest: PracticeTest) => {
-        setTest((prev) => (prev ? { ...prev, title: updatedTest.title } : prev));
+        setTest((prev) => ({ ...prev!, title: updatedTest.title }));
         setIsEditingTitle(false);
     };
 
-    const handleDeleteTest = async () => {
-        if (!test) {
-            return;
-        }
-
+    const handleDeleteTest = async (testToDelete: FullPracticeTest) => {
         setIsDeleteConfirmOpen(false);
         setError('');
         setIsDeleting(true);
 
         try {
-            await practiceTestService.remove(test.id);
+            await practiceTestService.remove(testToDelete.id);
             navigate('/practice-tests');
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong.');
@@ -233,7 +229,7 @@ const ReviewQuestions = () => {
                     confirmLabel="Delete"
                     confirmVariant="danger"
                     onCancel={() => setIsDeleteConfirmOpen(false)}
-                    onConfirm={handleDeleteTest}
+                    onConfirm={() => handleDeleteTest(test)}
                 />
             )}
         </>

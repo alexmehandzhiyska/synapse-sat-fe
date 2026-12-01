@@ -48,7 +48,7 @@ const QuestionEditForm = ({ question, sectionName, onSave, onCancel }: QuestionE
             passage: question.passage ?? '',
             prompt: question.prompt,
             choiceContents: question.answerChoices.map((choice) => choice.content),
-            correctChoiceId: question.answerChoices.find((choice) => choice.isCorrect)?.id ?? '',
+            correctChoiceId: question.answerChoices.find((choice) => choice.isCorrect)!.id,
         },
     });
 

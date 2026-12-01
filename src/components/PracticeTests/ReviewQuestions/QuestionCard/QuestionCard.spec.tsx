@@ -164,4 +164,13 @@ describe('QuestionCard', () => {
         expect(screen.getByRole('button', { name: 'Delete question' })).toBeEnabled();
         expect(onDeleted).not.toHaveBeenCalled();
     });
+
+    it('shows fallback error for unknown failure', async () => {
+        vi.mocked(practiceTestService.deleteQuestion).mockRejectedValue('Delete failed');
+        renderCard();
+
+        confirmDelete();
+
+        expect(await screen.findByText('Something went wrong.')).toBeInTheDocument();
+    });
 });
