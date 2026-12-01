@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import flashcardService from '../../../services/flashcardService';
@@ -21,7 +21,9 @@ const getDefinition = () => screen.getByLabelText('Definition');
 const getSaveButton = () => screen.getByRole('button', { name: 'Save flashcard' });
 
 const waitForLookup = async () => {
-    expect(await screen.findByLabelText('Definition')).toBeEnabled();
+    await waitFor(() => {
+        expect(getDefinition()).toBeEnabled();
+    });
 };
 
 describe('AddFlashcardModal', () => {
